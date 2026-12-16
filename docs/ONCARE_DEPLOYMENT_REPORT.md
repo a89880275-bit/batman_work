@@ -31,7 +31,7 @@
 2. Git 상태·원격·브랜치·최근이력 확인. 기존 구현은 apps/docs 미추적 상태. 기존 사용자 파일 삭제/덮어쓰기 없음.
 3. 실제 .env 비밀값 현재 소스 및 전체 Git 역사 검사: 실제 비밀값0, 이력 의심 blob0, 내부IP 후보0. 비공개 파일은 제외하고 필요한 소스·문서만 저장했다.
 4. GitHub 인증·push 권한, Netlify 기존 사이트 접근 가능. 인증값은 로그/문서에 기록하지 않음.
-5. 통합 소스 저장·Push 및 비운영 테스트 배포 완료. 이후 추가 요청한 외부 부서 선택 로그인을 구현·검증하여 테스트 배포를 갱신한다.
+5. 통합 소스 저장·Push 및 비운영 테스트 배포 완료. 이후 추가 요청한 외부 부서 선택 로그인까지 구현·검증하여 테스트 배포를 갱신했다.
 
 ## 테스트 접속 및 저장 결과
 
@@ -39,7 +39,7 @@
 - 전산팀/관리자: https://oncare2-20261216--ichacare911.netlify.app/ichacare911/manager
 - 기존 Netlify 팀 로그인 보호 유지. 첫 접속은 Netlify 팀 인증 후 OnCare 인증.
 - 통합 구현 최초 저장8650ae0, 배포 패키지 수정24aaa9a, Manager Excel 수정73b1806은 테스트 브랜치에 Push 완료. 운영 main4971312 미변경.
-- 이전 정상 테스트 배포6b21f1c6bbfa63249ff0dea3. 아래 추가 개선 검증 후 동일 테스트 alias를 갱신한다.
+- 최종 코드 커밋 e7daacb86cf43305322560285729d81e6e925478. 최종 테스트 배포6b21f64812ed1666c9fa7c4e, 상태ready, 실제 Netlify context는 branch-deploy(비운영)이다. 동일 테스트 alias 갱신 완료.
 - 검수 계정과 비밀번호는 Git 제외된 `.local/deployment-20261216/test-accounts.private.json`에만 저장. 실제 비밀번호는 공개 문서에 기록하지 않는다.
 
 ## 복원 원칙
@@ -75,3 +75,14 @@ v2는 package-lock이 아니라 pnpm-lock.yaml을 사용하므로 npm ci의 잠�
 최종 전체 자동시험369/369 통과, 추가 관리자 UI6/6 통과, 실제 Neon 모바일/API7/7 통과. 개발DB 백업 및 격리 복구 정상, 기존3,984행 삭제0. 기존 업무·장비·구매·입고·재고 행은 변경되지 않았다. 변경된 로그인·세션·가상검수 설정·알림 조회 시각은 테스트 결과 문서에 별도 기재했다. 변경20개 파일 실제비밀값 검사0, 배포 산출물373파일/생산의존성14개/심볼릭링크0 확인. 이후 문서 변경도 재검사한다.
 
 병원 실제 인증·보안승인·실기기와9단계 실제 UI는 완료로 보고하지 않는다.8단계 자동연계 보류 유지. 운영 배포·DB·도메인 변경 없음.
+
+
+## 최종 실제 배포 확인
+
+2026-12-16 테스트 alias에서 부서코드 검색→가상 검수부서 선택→조회용 비밀번호 로그인 성공, 신청 버튼 비활성, 부서별 집계 데이터 표시를 확인했다. Manager 관리자 개인 로그인, 부서관리→외부 조회 설정의 기존 계정/최종 로그인/초기화/잠금해제 화면을 확인했다. Manager 업무일지 Excel 및 거래명세서 목록 Excel 다운로드 이벤트가 실제 발생했다. Netlify 팀 인증 보호를 그대로 유지했다.
+
+읽기 전용 Netlify API 최종 검증: 테스트 배포ready/branch-deploy, 운영 배포ID6ae19f7eb64ec6884ca53d52 유지, 운영 연결 main 유지, 사이트 공통 환경변수0개(테스트 비밀값은 per-deploy만), non_production 팀 로그인 보호 유지. Git 원격 main497131270aef0b9a178d2138e92eefdd0879de82 유지.
+
+변경 소스: public/app.js, public/department-login.js, src/application.mjs, src/auth.mjs, src/external-department-login.mjs, src/config.mjs, src/store.mjs, src/bootstrap.mjs(명시적 LOCAL/TEST 초기 검수 전용), migration011, .env.example 및 관련 시험/안내문서. 기존001~010과 원본v1 제품 소스는 변경하지 않았다. 적용된011의CRLF 원본 바이트도 유지한다(Git -text 속성 때문에 diff --check가 CR을 공백으로 경고하지만 SQL 체크섬 보존을 위해 변환하지 않음).
+
+로컬 검수는 apps/oncare-v2에서 환경변수 확인 후 `node --env-file-if-exists=.env src/server.mjs`를 사용한다. 이는 package.json의 start 스크립트와 동일하며 기본 접속은 http://127.0.0.1:4273/ichacare911/help 및 /ichacare911/manager 이다. 검수 비밀번호는 위 비공개 로컬 파일에서 확인하며 Git·공개 보고서에는 포함하지 않는다. 병원 실제 부서 공개 승인, 운영 계정 발급/전달 절차, 실제 EMR·내부망 어댑터 연계는 운영 전 별도 확인사항이다.
