@@ -1,0 +1,42 @@
+# 별도 v2 테스트 사이트 전용. 기존 저장소 루트 netlify.toml은 변경하지 않습니다.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# v2 opt-in configuration only; no production deployment in this task.
+[[redirects]]
+  from = "/ichacare911/"
+  to = "/ichacare911/help"
+  status = 302
+[[redirects]]
+  from = "/ichacare911/help/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/ichacare911/help"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/ichacare911/manager"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/ichacare911/manager/"
+  to = "/ichacare911/manager"
+  status = 302

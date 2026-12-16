@@ -1,0 +1,3 @@
+-- 9-A~9-D READ ONLY REVIEW. $1 JSON: from, to_exclusive; timezone Asia/Seoul.
+WITH cfg AS (SELECT ($1::jsonb->>'from')::date d1,($1::jsonb->>'to_exclusive')::date d2), scope AS(SELECT r.id,r.equipment_asset_id FROM repair_requests r JOIN work_types w ON w.id=r.work_type_id CROSS JOIN cfg WHERE w.operation_kind='REPAIR' AND r.status<>'CANCELLED' AND (r.requested_at AT TIME ZONE 'Asia/Seoul')::date>=d1 AND (r.requested_at AT TIME ZONE 'Asia/Seoul')::date<d2 AND r.equipment_asset_id IS NOT NULL)
+SELECT equipment_asset_id,count(*)::int repair_count FROM scope GROUP BY equipment_asset_id HAVING count(*)>=2 ORDER BY repair_count DESC,equipment_asset_id;

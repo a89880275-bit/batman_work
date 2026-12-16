@@ -1,0 +1,332 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "184A3A2F07FF578B2930A7368E2B2A69B0A7FD79680E16715A9E5F7A040A8FC6"
+  },
+  {
+    "path": "README.md",
+    "sha256": "2EFBFDBC4CB1DAE408EB78C7FB7AEE6FA5DA708091F0D585586CF2639D61CAB8",
+    "canonical_sha256": "dba572e31232c2d9c6f29c16fd71b4f2f45e4e79c17bb50fe5cf8f0f3e7610ad",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "netlify.toml",
+    "sha256": "F44904EA80B000985EABD6ECA0EF3B5875E6CF3AF65DDCF3F6F174DAB4A8A3D0",
+    "canonical_sha256": "1919acf3beb38e2d81d1e18b81287e3324e95c86d45532a188634a17d26474e6",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "outputs/hospital-helpdesk/server.cjs",
+    "sha256": "9174E2BD9383B23B4A9219808E51816CF9DD58DCE2AD6B8828E006AA6A2619AF",
+    "canonical_sha256": "966055801b462c215852447067000b7fc408800b649cc3c3ce71f204b1a6ec2b",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "package.json",
+    "sha256": "20B2D7A0017539BADA05E73537866581B3A5C7F842033EC19058829BC51F523F",
+    "canonical_sha256": "117d05087c85901526def52c139987f78e1b06ccadc1699bc7902ea871eb829f",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/check-today-demo.cjs",
+    "sha256": "69249C859FE6D494A25A7BB06F54C7C4EFBFE910D410C90BFAB99FBDF16B5468",
+    "canonical_sha256": "4dc66691d2e0b987a19239af046c1f8e0f26e0f63c9b807dff258c38ba6a638a",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/portal/index.html",
+    "sha256": "24CBB53977597C4955529797E55D65F7A4A77424384E526B1364A8AA05CAA89B",
+    "canonical_sha256": "a0945c7d530688b242cf6d941ba33b651e42c8944d380251982218e38e0f14d2",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/resume-tools/build.cjs",
+    "sha256": "C1476578B2DBB316E4B14CA61B893E114284B00457E5BC4030920F654268B8CB",
+    "canonical_sha256": "f821715eb69c0d8677539748b5c9f7707b000938322bd30414aa36fd7af962f0",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/README.md",
+    "sha256": "EC8E44D1524613BC803A55E90671B70E7FA7B5BFCC0E8DDF284E36CF44EA30B7",
+    "canonical_sha256": "4aa087c3f5aeb3f09d40a9a3da3787d3868134df62d859a2601f5430ae97cb6a",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/app.js",
+    "sha256": "20B0A37E57278D72C8C354FDA57FD6DA7AF9B628FA0A99B1AAFF5824397D1919",
+    "canonical_sha256": "9700081ae703e439f0116d39f62431e37c054d120d1c82d791593eceeb64ac32",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/DB400S6B.jpg",
+    "sha256": "E435328025FDC2ADD259CB6010D49655DC7188FA9FC6ADD75D26B298547DF823"
+  },
+  {
+    "path": "work/sites-oncare/assets/DB400S9B.jpg",
+    "sha256": "911873658FAA4B1270004B1A8891269D228ECC15DFCD2A047F9ACA6B623E7AC4"
+  },
+  {
+    "path": "work/sites-oncare/assets/DB400T9B.png",
+    "sha256": "616EEE975D1FD14DF855704BDA0FB5C21C361CFB12753CE5D6A412DF8B60A611"
+  },
+  {
+    "path": "work/sites-oncare/assets/DB400TEA.jpg",
+    "sha256": "4CA2300D14AFFC530D33D5F0FBEE0FF609CDC710465D3E76FC38F5B4C0001032"
+  },
+  {
+    "path": "work/sites-oncare/assets/DB400TFA.jpg",
+    "sha256": "71D95B22CAAE15689BBFDC48CD4C96DB98DFE25EA586843E75898662912CDD67"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g1-step1.svg",
+    "sha256": "E33BC10E6F406C64F634CAC1477B6F14695FE5C9BF5D728B7CC9EE01CE381CB8",
+    "canonical_sha256": "e33bc10e6f406c64f634cac1477b6f14695fe5c9bf5d728b7cc9ee01ce381cb8",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g1-step2.svg",
+    "sha256": "79E82375EE22A7BC6F724EB4A9F174A6075EDB35241E16B3A14A8143DBF321ED",
+    "canonical_sha256": "79e82375ee22a7bc6f724eb4a9f174a6075edb35241e16b3a14a8143dbf321ed",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g2-step1.svg",
+    "sha256": "FBCC330EF5B7CE6EDEC2CDE30B5B008D68ED5AD6F80C395908DEA9A5C7DAAD0D",
+    "canonical_sha256": "fbcc330ef5b7ce6edec2cde30b5b008d68ed5ad6f80c395908dea9a5c7daad0d",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g2-step2.svg",
+    "sha256": "FBB73BF9530BBEC34946AF5F4E7DA6668C52D1D3A90E6A0807405FA9499D041E",
+    "canonical_sha256": "fbb73bf9530bbec34946af5f4e7da6668c52d1d3a90e6a0807405fa9499d041e",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g3-step1.svg",
+    "sha256": "69A31F7D23AA5368400D2BF56187243B0CE3779EC5B2D692BB3D579E4B005CFA",
+    "canonical_sha256": "69a31f7d23aa5368400d2bf56187243b0ce3779ec5b2d692bb3d579e4b005cfa",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g3-step2.svg",
+    "sha256": "3273A27B1B80ABF8E287C4C689F76914DFCF86A37427DC986DB7D4CFF7CE010B",
+    "canonical_sha256": "3273a27b1b80abf8e287c4c689f76914dfcf86a37427dc986db7d4cff7ce010b",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g4-step1.svg",
+    "sha256": "0B2FEA50EDC9F69E1EF9ADEA555EACFB40F3CC7C2B1066DF281043663265FEF9",
+    "canonical_sha256": "0b2fea50edc9f69e1ef9adea555eacfb40f3cc7c2b1066df281043663265fef9",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g4-step2.svg",
+    "sha256": "A657A4BE90C18E6D073022F5CD5D21A11026865B7D1A2B4BBF3165339DB9E1D4",
+    "canonical_sha256": "a657a4be90c18e6d073022f5cd5d21a11026865b7d1a2b4bbf3165339db9e1d4",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g5-step1.svg",
+    "sha256": "AED3CE354E95D51FF280F5DF49989A964A1AB200697B902E9D1D97B3DC1F3361",
+    "canonical_sha256": "aed3ce354e95d51ff280f5df49989a964a1ab200697b902e9d1d97b3dc1f3361",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g5-step2.svg",
+    "sha256": "DDE2345AEAE0469FC5B2DFD741F7DD6DF4E1E547C3C2FA068C69F782C1EC6D59",
+    "canonical_sha256": "dde2345aeae0469fc5b2dfd741f7dd6df4e1e547c3c2fa068c69f782c1ec6d59",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g6-step1.svg",
+    "sha256": "E391BFC75EC3F63EFF7A792652E06F863494186C0DC2ECB38ABAEABD6D983533",
+    "canonical_sha256": "e391bfc75ec3f63eff7a792652e06f863494186c0dc2ecb38abaeabd6d983533",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g6-step2.svg",
+    "sha256": "B77EEC68D5B565698D7979911A04A8FD1AAF90366C869F87EE1E8B96766F59B3",
+    "canonical_sha256": "b77eec68d5b565698d7979911a04a8fd1aaf90366c869f87ee1e8b96766f59b3",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g7-step1.svg",
+    "sha256": "62AC7D4705787989BB46EDD267709260D42E9B19F1E607A19EF59D62F9A3B683",
+    "canonical_sha256": "62ac7d4705787989bb46edd267709260d42e9b19f1e607a19ef59d62f9a3b683",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g7-step2.svg",
+    "sha256": "E43328D8561837E48A6EE7E5BAB9BFE0D57A569455EDBF09DF6A306C16A3A87C",
+    "canonical_sha256": "e43328d8561837e48a6ee7e5bab9bfe0d57a569455edbf09df6a306c16a3a87c",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g8-step1.svg",
+    "sha256": "8413D45F9C2B61BBA5D92D7FEE936E7639490339B61176F4CB114B1ADD835EB4",
+    "canonical_sha256": "8413d45f9c2b61bba5d92d7fee936e7639490339b61176f4cb114b1add835eb4",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g8-step2.svg",
+    "sha256": "4A0B696940C5500280076549C48C683313C51E4E76014EAEE6D779C1D7F70C6E",
+    "canonical_sha256": "4a0b696940c5500280076549c48c683313c51e4e76014eaee6d779c1d7f70c6e",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g9-step1.svg",
+    "sha256": "06D72496B47C512575D64EB47D9B024163B50E7989827AD731FFEC2A308473CA",
+    "canonical_sha256": "06d72496b47c512575d64eb47d9b024163b50e7989827ad731ffec2a308473ca",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/g9-step2.svg",
+    "sha256": "B61BDB41E5878011F608F60B55DD88E8125160BFDB5C59074C66A2D73B4A1BA7",
+    "canonical_sha256": "b61bdb41e5878011f608f60b55dd88e8125160bfdb5c59074c66a2d73b4a1ba7",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/guide-steps/manifest.json",
+    "sha256": "5EE999193EAEC61A71B7556B21D7652D5A7432C908F08894718367CA1B5E13D0",
+    "canonical_sha256": "89cfba01da830f7509b5a4f80f3fda14108edff734912925fbd573397f697733",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/header-hospital.svg",
+    "sha256": "E6BC257CC340F142000BBBBA4B62806B2DE592578262CBE8000754B138AA57DA",
+    "canonical_sha256": "e6bc257cc340f142000bbbba4b62806b2de592578262cbe8000754b138aa57da",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/ilsan-cha-ci.svg",
+    "sha256": "D6BB554D33A9246315BF9D54C989BFF3DA45C634E3708D0864AC4F7795BC8F34",
+    "canonical_sha256": "d6bb554d33a9246315bf9d54c989bff3da45c634e3708d0864ac4f7795bc8f34",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/ilsan-cha-logo.svg",
+    "sha256": "2622B5A505A963CCD6B3DDA07EE6F015DE0322D7ADFED32BBB1C1E8A68F11B8C",
+    "canonical_sha256": "75fa341464ad17cd60003467c424b4c7cbd00c5dbf7d03803c9f4fb780963a7d",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/assets/intro-hospital.jpg",
+    "sha256": "4295A6E002F909CDAAC5AF54F171EAA5D9799677BAF5BDCCE3CF612EB5A938E8"
+  },
+  {
+    "path": "work/sites-oncare/assets/intro-smart-hospital.jpg",
+    "sha256": "26CD6097565836BBBAFF8FC9564AE74242262F2FE7BC0710CADF64136BCDF48D"
+  },
+  {
+    "path": "work/sites-oncare/assets/intro-smart-hospital.png",
+    "sha256": "58669EB00E049046D6245D2A4E0E8A580CB48694EA1A61198771BDF38A64505C"
+  },
+  {
+    "path": "work/sites-oncare/assets/sources.json",
+    "sha256": "4F05A65E0B87033060EA7AF47E0AE9BEF0FC492F5C59CADBC2E316A8FD06F154",
+    "canonical_sha256": "8a893af9ddb13a503da6d0e287de84264fa869d70d77127056957f39d512d7fc",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/catalog-manager.js",
+    "sha256": "3C6FEA185F76A7EF8F7FB6640D135ACE874E9F0CD8AD60AE8E66E86253D77BD6",
+    "canonical_sha256": "eaf63bb893a3032426419473556d604946772cc4cf1a16b01df425be1dcce2be",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/default-step-images.js",
+    "sha256": "40FB686065503ED7FA4F42EA57878F8FE376D75AD60151B0FF0A52036E64732D",
+    "canonical_sha256": "646dc893249dc2c2fb8a92771273ea10d1e1de1f31d247992de41894ad3a1d82",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/devices.js",
+    "sha256": "FF522973189C762F00171F66475B35D1F00990DF884F9374A8BB8C973EDF5584",
+    "canonical_sha256": "0cb6cd76f3ff68dfaa6ba12018635ac4d3986968f363cb97d910a2e7516a035f",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/glass-login.js",
+    "sha256": "69C47EB8881FCCDC0A4D5E2CFBEF14B280003797ED1A19DA5E1BBB6852C38CB5",
+    "canonical_sha256": "c1111bd8202823bca8b549f572e2afc2c1e59a2284e1de1f7f4379ba93ed7c66",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/guide-editor.js",
+    "sha256": "0EFD9F0245857633D3B4F4C6CE67F552A15568A6662AAE67461141ED209E8747",
+    "canonical_sha256": "0b9a980da03005706d5005b12063fca7b1c1ded338f2aec7829c118c92164ca9",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/index.html",
+    "sha256": "DEC4E26B7B6F7612A4B3ED1F0FB10D3FF85D093B9DBC3F08F6C65A543B822C0D",
+    "canonical_sha256": "bd5dd407d1ae178d50695a6efe9162044e76ea36a6aea6e028cab8bcc036528c",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/intro.js",
+    "sha256": "63B3BFB53AAAC8FA732DD21B75F30A4155ADFAAF0D428BED21E3D38F4D56808F",
+    "canonical_sha256": "e77fbb7ccb603e925f0b5ac90c103142a05b25f2971746c8a516d8e38fc53170",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/metric-trends.js",
+    "sha256": "2301C95E7E3F1FD981FE8A6E595B80FEAB100B2423EBDC10B1C42F561C4A0962",
+    "canonical_sha256": "56b741f853d69b8299a8f843086df73c3688aee460d76f0e8f04f55a04f327c4",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/model-images.js",
+    "sha256": "8C72A33B822B26E4C333CB14DA5243719DFB66CCD073C75D5DAEC816E6FF1811",
+    "canonical_sha256": "f6169afe8bb99ebecbe547a34312951a5b03dbdb1143f3a1105e8249d29a2f84",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/reports.css",
+    "sha256": "C3AAA74D4F18C3AB2BF45A7F31C2724E6CE3A695F36C47C8A876C8911D1F37D9",
+    "canonical_sha256": "6d9f894d1674e25b9817fee8467dfe91debd7f68a56446af2de0b96467ea41e6",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/reports.js",
+    "sha256": "8893915C1645C4AFB73BA45533AFB9ED9008F6114CBF9DA415C427ABAA4F4368",
+    "canonical_sha256": "90c29c393dd7edfc4202ceedd34201e50b7cb2af7faed7105a2766239e9eb2a8",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/sample-requests.js",
+    "sha256": "AC5AFE464CD6101364296F24F599181AB580099349F159582D85D8AD72D2F00C",
+    "canonical_sha256": "a1246ef066ea616b241515d62322073a14814e0c20bb95f9caf02bd0cd465e01",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/style.css",
+    "sha256": "E5788D3A9055547EC5ABC4F84E6F51981B3BAD3A101B8EF856C1825A5811EB59",
+    "canonical_sha256": "b55808fb41a9d671404bf767de0f264a801984553403b288f8936c6421d1108b",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/today-demo.js",
+    "sha256": "E6826D00FB38DBA1F8D8F1F53EB89A5D84D4E324E0947C334FA561C3ABE2AAF8",
+    "canonical_sha256": "b18f25365937708cadf04c876e57446c3948783eae7eac28b34370f57c1280e5",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/toner-history.js",
+    "sha256": "BCDBEFA9B96837C1A04F261B01C844B5DE58500AB163A8423C84EC109268B586",
+    "canonical_sha256": "29deb0d1a7710dac8a881d44ae6564867f376d1905df8e25b62accd4567535fe",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/toner.js",
+    "sha256": "8DAA7435511B87D4B548848F8DC9E819972ECD8C3CA11380E170FB5A27ACDF9A",
+    "canonical_sha256": "99321cfc352cb835b699329055a220b9f4ca50aed079568c68da13be5e513ed1",
+    "normalization": "CRLF to LF only"
+  },
+  {
+    "path": "work/sites-oncare/xlsx.js",
+    "sha256": "EB76ED75F3D4DC3235C4B78C38F60E00789AD1E7CB014741DB78D2C38D6EA0FF",
+    "canonical_sha256": "da9912986983a7da635d4171d43d041934035af788ddcbd0ff14f521bbc02af8",
+    "normalization": "CRLF to LF only"
+  }
+]

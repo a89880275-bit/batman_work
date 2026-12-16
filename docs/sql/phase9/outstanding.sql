@@ -1,0 +1,2 @@
+-- 9-A~9-D READ ONLY REVIEW. $1 JSON: from, to_exclusive; timezone Asia/Seoul.
+SELECT count(*)::int lines,COALESCE(sum(t.ordinary_undelivered),0)::text ordinary_undelivered,COALESCE(sum(t.exchange_waiting),0)::text exchange_waiting,COALESCE(sum(t.bad_waiting_dispatch),0)::text bad_waiting_dispatch,COALESCE(sum(t.dispatched_waiting_exchange),0)::text dispatched_waiting_exchange FROM purchase_line_receipt_totals t JOIN purchase_documents p ON p.id=t.document_id WHERE p.status='REGISTERED';

@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {PGlite} from '@electric-sql/pglite';import {readFile,mkdir,writeFile,mkdtemp} from 'node:fs/promises';import {migrate} from '../src/migrations.mjs';
+test('5단계 마이그레이션 실패 전체 롤백·재실행·기존코드 보존',async t=>{
+ const engine=new PGlite();await engine.waitReady;const db={query:(...a)=>engine.query(...a),transaction:fn=>engine.transaction(tx=>fn({query:(...a)=>tx.query(...a),exec:s=>tx.exec(s)}))};t.after(()=>engine.close());
+ await mkdir(new URL('../.local/',import.meta.url),{recursive:true});const root=await mkdtemp(new URL('../.local/phase5-migration-',import.meta.url)),url=new URL('file:///'+root.replaceAll('\\','/')+'/');
+ for(const name of ['001_foundation.sql','002_initial_codes.sql','003_repairs.sql','004_portal.sql','005_public_progress.sql','006_notifications.sql'])await writeFile(new URL(name,url),await readFile(new URL('../migrations/'+name,import.meta.url)));
+ await migrate(db,'TEST',url);const before=(await db.query('SELECT id,code,name,active,sort_order FROM work_types ORDER BY code')).rows;
+ const sql=await readFile(new URL('../migrations/007_equipment.sql',import.meta.url),'utf8');await writeFile(new URL('007_equipment.sql',url),sql+'\nSELECT 1/0;');
+ await assert.rejects(migrate(db,'TEST',url),e=>e.code==='22012');assert.equal((await db.query("SELECT to_regclass('equipment_assets') exists")).rows[0].exists,null);assert.equal((await db.query("SELECT count(*) n FROM information_schema.columns WHERE table_name='work_types' AND column_name='operation_kind'")).rows[0].n,0);assert.deepEqual((await db.query('SELECT id,code,name,active,sort_order FROM work_types ORDER BY code')).rows,before);
+ await writeFile(new URL('007_equipment.sql',url),sql);assert.deepEqual(await migrate(db,'TEST',url),['007_equipment.sql']);assert.deepEqual(await migrate(db,'TEST',url),[]);const after=(await db.query("SELECT id,code,name,active,sort_order FROM work_types WHERE code NOT IN ('COLLECT','LOAN','RETURN') ORDER BY code")).rows;assert.deepEqual(after,before);
+});

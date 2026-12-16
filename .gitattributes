@@ -1,0 +1,5 @@
+# Preserve the exact bytes of already applied SQL on every platform.
+apps/oncare-v2/migrations/*.sql -text
+# Delphi7 ANSI source bytes must not be transcoded.
+apps/oncare-v2/integrations/delphi7/*.pas -text
+apps/oncare-v2/integrations/delphi7/*.dpr -text

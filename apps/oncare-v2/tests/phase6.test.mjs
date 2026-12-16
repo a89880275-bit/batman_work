@@ -1,0 +1,3 @@
+import test from'node:test';import assert from'node:assert/strict';import{fixture}from'./helpers.mjs';import{phase6Scenarios}from'./phase6-scenarios.mjs';import{decimal,extended}from'../src/purchases.mjs';
+test('phase6 purchase receipt defect exchange API flow',async()=>{const f=await fixture();try{const r=await phase6Scenarios(f);assert.ok(r.checks.length>=15);console.log('phase6 scenarios: '+r.checks.length);}finally{await f.close();}});
+test('phase6 exact decimal validates bounded precision',()=>{assert.equal(extended('0.1','0.2'),'0.02');assert.equal(extended('1','1.005'),'1.01');assert.throws(()=>decimal('-1'));assert.throws(()=>decimal('1e6'));assert.throws(()=>decimal('1.001'));});

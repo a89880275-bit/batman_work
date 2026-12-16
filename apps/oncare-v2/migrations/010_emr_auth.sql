@@ -1,0 +1,15 @@
+-- Additive EMR authentication. No existing source classification or department IDs change.
+ALTER TABLE departments ADD COLUMN registration_source text NOT NULL DEFAULT 'MANUAL', ADD COLUMN emr_first_seen_at timestamptz, ADD COLUMN emr_last_seen_at timestamptz;
+ALTER TABLE users ADD COLUMN emr_only boolean NOT NULL DEFAULT false;
+ALTER TABLE auth_sessions ADD COLUMN auth_method text NOT NULL DEFAULT 'LEGACY' CHECK(auth_method IN('LEGACY','DEPT_LOGIN','STAFF','ADMIN','EMR_VERIFIED')),
+ ADD COLUMN emr_context jsonb, ADD COLUMN emr_valid_until timestamptz;
+CREATE TABLE emr_departments(issuer varchar(80) NOT NULL,external_code varchar(48) NOT NULL,department_id uuid NOT NULL REFERENCES departments(id),verified_name varchar(100) NOT NULL,active boolean NOT NULL DEFAULT true,first_seen_at timestamptz NOT NULL DEFAULT now(),last_seen_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(issuer,external_code));
+CREATE TABLE emr_devices(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),issuer varchar(80) NOT NULL,stable_id varchar(150),computer_name varchar(150) NOT NULL DEFAULT '',ip_address inet,active boolean NOT NULL DEFAULT true,location varchar(200) NOT NULL DEFAULT '',source text NOT NULL DEFAULT 'EMR',first_seen_at timestamptz NOT NULL DEFAULT now(),last_seen_at timestamptz NOT NULL DEFAULT now(),UNIQUE(issuer,stable_id));
+CREATE TABLE emr_device_departments(device_id uuid REFERENCES emr_devices(id),department_id uuid REFERENCES departments(id),first_seen_at timestamptz NOT NULL DEFAULT now(),last_seen_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(device_id,department_id));
+CREATE TABLE emr_device_history(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,device_id uuid NOT NULL REFERENCES emr_devices(id),computer_name varchar(150) NOT NULL,ip_address inet,observed_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE emr_tokens(token_hash char(64) PRIMARY KEY,issuer varchar(80) NOT NULL,context jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,consumed_at timestamptz,CHECK(expires_at>created_at));
+CREATE INDEX emr_tokens_expiry ON emr_tokens(expires_at);
+CREATE TABLE department_locations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),department_id uuid NOT NULL REFERENCES departments(id),name varchar(200) NOT NULL,normalized_name varchar(200) NOT NULL,active boolean NOT NULL DEFAULT true,merged_into uuid REFERENCES department_locations(id),source text NOT NULL DEFAULT 'EMR_REQUEST',use_count integer NOT NULL DEFAULT 0 CHECK(use_count>=0),created_at timestamptz NOT NULL DEFAULT now(),last_used_at timestamptz NOT NULL DEFAULT now(),UNIQUE(department_id,normalized_name),CHECK(id IS DISTINCT FROM merged_into));
+ALTER TABLE repair_requests ADD COLUMN portal_auth_method text,ADD COLUMN request_device_id uuid REFERENCES emr_devices(id),ADD COLUMN request_pc_snapshot jsonb,ADD COLUMN department_location_id uuid REFERENCES department_locations(id);
+CREATE INDEX repair_request_device ON repair_requests(request_device_id) WHERE request_device_id IS NOT NULL;
+CREATE INDEX department_locations_recent ON department_locations(department_id,last_used_at DESC);

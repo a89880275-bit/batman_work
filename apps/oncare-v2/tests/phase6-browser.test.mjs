@@ -1,0 +1,2 @@
+import test from'node:test';import assert from'node:assert/strict';import{fixture}from'./helpers.mjs';import{phase6Browser}from'./phase6-browser.mjs';
+(process.env.ONCARE_BROWSER_MODULE?test:test.skip)('phase6 Edge PC mobile actual purchase flow',async()=>{const f=await fixture({port:4286});try{const result=await phase6Browser(f);assert.ok(result.checks.length>=8);console.log('phase6 browser checks '+result.checks.length);}finally{await f.close();}});

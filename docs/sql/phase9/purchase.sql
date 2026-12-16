@@ -1,0 +1,4 @@
+-- 9-A~9-D READ ONLY REVIEW. $1 JSON: from, to_exclusive; timezone Asia/Seoul.
+WITH cfg AS (SELECT ($1::jsonb->>'from')::date d1,($1::jsonb->>'to_exclusive')::date d2), lines AS(SELECT l.document_id,count(*) n,sum(l.supply_amount) supply,sum(l.vat_amount) vat,sum(l.total_amount) total,count(*) FILTER(WHERE l.total_amount IS NULL OR l.supply_amount IS NULL OR l.vat_amount IS NULL) missing FROM purchase_document_items l WHERE NOT l.removed GROUP BY l.document_id),
+eligible AS(SELECT p.*,l.n,l.supply,l.vat,l.total,l.missing FROM purchase_documents p LEFT JOIN lines l ON l.document_id=p.id CROSS JOIN cfg WHERE p.status='REGISTERED' AND p.delivered_on>=d1 AND p.delivered_on<d2)
+SELECT count(*)::int documents,COALESCE(sum(n),0)::int lines,sum(supply)::text known_supply,sum(vat)::text known_vat,sum(total)::text known_total,count(*) FILTER(WHERE total IS NULL OR missing>0)::int incomplete_documents,count(*) FILTER(WHERE is_test)::int test_documents FROM eligible;

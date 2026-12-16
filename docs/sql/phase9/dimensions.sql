@@ -1,0 +1,3 @@
+-- 9-A~9-D READ ONLY REVIEW. $1 JSON: from, to_exclusive; timezone Asia/Seoul.
+WITH cfg AS (SELECT ($1::jsonb->>'from')::date d1,($1::jsonb->>'to_exclusive')::date d2), scope AS(SELECT r.*,w.operation_kind,(r.completed_at AT TIME ZONE 'Asia/Seoul')::date endday FROM repair_requests r JOIN work_types w ON w.id=r.work_type_id)
+SELECT completed_by,department_id,work_type_id,operation_kind,count(*)::int completed FROM scope CROSS JOIN cfg WHERE status='COMPLETED' AND endday>=d1 AND endday<d2 GROUP BY completed_by,department_id,work_type_id,operation_kind ORDER BY completed DESC,completed_by,department_id,work_type_id;

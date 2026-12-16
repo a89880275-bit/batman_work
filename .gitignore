@@ -14,3 +14,11 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local verification, report previews and deployment-only secrets
+.netlify/
+**/*.private.json
+**/DEPT_INFO.txt
+/tmp/
+/output/
+/presentation-doc/

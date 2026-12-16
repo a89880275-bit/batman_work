@@ -1,0 +1,18 @@
+SELECT
+ (SELECT count(*)::int FROM work_scope WHERE is_new AND matches_end AND state_status<>'CANCELLED') new_valid,
+ (SELECT count(*)::int FROM work_scope WHERE is_new AND matches_end AND state_status='CANCELLED') new_cancelled,
+ (SELECT count(*)::int FROM work_scope WHERE is_new AND matches_end AND state_status='COMPLETED') cohort_completed,
+ (SELECT round(100.0*count(*) FILTER(WHERE state_status='COMPLETED')/NULLIF(count(*),0),2)::text FROM work_scope WHERE is_new AND matches_end AND state_status<>'CANCELLED') completion_rate,
+ (SELECT count(DISTINCT repair_id)::int FROM completion_events) completed_work_ids,
+ (SELECT count(*)::int FROM completion_events) completed_cycles,
+ (SELECT count(*)::int FROM completion_events WHERE changed_at>=(SELECT cutoff FROM p)) late_recorded_completions,
+ (SELECT count(*)::int FROM work_scope WHERE pending_open AND matches_open) opening_pending,
+ (SELECT count(*)::int FROM work_scope WHERE pending_end AND matches_end) closing_pending,
+ (SELECT COALESCE(sum(pending_delta),0)::int FROM delta_events) recorded_pending_delta,
+ (SELECT count(*)::int FROM delta_events WHERE previous_status='COMPLETED' AND new_status IN('REQUESTED','ACCEPTED','IN_PROGRESS') AND pending_delta>0) reopens_in_scope,
+ (SELECT avg(elapsed_hours)::text FROM completion_events WHERE elapsed_hours IS NOT NULL) mean_elapsed_hours,
+ (SELECT percentile_cont(0.5) WITHIN GROUP(ORDER BY elapsed_hours)::text FROM completion_events WHERE elapsed_hours IS NOT NULL) median_elapsed_hours,
+ (SELECT count(*)::int FROM completion_events WHERE elapsed_hours IS NOT NULL) valid_elapsed_cycles,
+ (SELECT count(*)::int FROM completion_events WHERE elapsed_hours IS NULL) missing_elapsed_cycles,
+ (SELECT count(*)::int FROM work_scope) source_work_rows,
+ (SELECT row_to_json(quality) FROM quality) quality;

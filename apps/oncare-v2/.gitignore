@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.local/
+node_modules/
+coverage/
+*.log
+
+# Delphi build products are local review artifacts, not deployed source.
+integrations/delphi7/*.exe
+integrations/delphi7/*.dcu
+integrations/delphi7/*.map
+integrations/delphi7/*.dsk
+
+# OnCare 2.0 local verification and deployment credentials/artifacts
+.netlify/
+**/*.private.json
+**/DEPT_INFO.txt
+/tmp/
+/output/
+/presentation-doc/
