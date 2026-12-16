@@ -25,10 +25,10 @@ export async function login(db,config,body,correlationId,surface) {
       await audit(tx,null,'LOGIN_THROTTLED','login',key,null,null,'FAILURE',correlationId);
       return {error:new AppError(429,'LOGIN_LIMITED','로그인 시도가 제한되었습니다. 잠시 후 다시 시도해 주세요.')};
     }
-    const user=(await tx.query(`SELECT u.*,d.active AS department_active FROM users u LEFT JOIN departments d ON d.id=u.department_id
+    const user=(await tx.query(`SELECT u.*,d.active AS department_active,d.external_view_allowed,d.external_login_user_id FROM users u LEFT JOIN departments d ON d.id=u.department_id
       WHERE u.login_id=$1 FOR UPDATE OF u`,[name])).rows[0];
     const matches=await verifyPassword(body.password,user?.password_hash || await dummy());
-    if ((surface==='help'&&user?.user_type!=='DEPARTMENT')||(surface==='manager'&&user?.user_type==='DEPARTMENT')||!matches || user?.emr_only || !user?.active || (user.user_type==='DEPARTMENT'&&!user.department_active)) {
+    if ((surface==='help'&&user?.user_type!=='DEPARTMENT')||(surface==='manager'&&user?.user_type==='DEPARTMENT')||!matches || user?.emr_only || !user?.active || (user.user_type==='DEPARTMENT'&&(!user.department_active||!user.external_view_allowed||user.external_login_user_id!==user.id))) {
       const failures=(throttle.locked_until ? 0 : throttle.failures)+1;
       await tx.query(`UPDATE login_throttles SET failures=$1::integer,locked_until=CASE WHEN $1::integer >= $2::integer THEN now()+($3::integer * interval '1 second') ELSE NULL END,updated_at=now()
         WHERE key_hash=$4`,[failures,config.maxFailures,config.lockSeconds,key]);
@@ -54,7 +54,7 @@ export async function authenticate(db,config,raw,{touch=true}={}) {
       AND s.last_seen_at>now()-($2::integer * interval '1 second')
       AND (s.auth_method<>'EMR_VERIFIED' OR s.emr_valid_until>now())
       AND u.active=true AND s.credential_version=u.credential_version
-      AND (u.user_type<>'DEPARTMENT' OR d.active=true)`,[sessionHash,config.idleSeconds])).rows[0];
+      AND (u.user_type<>'DEPARTMENT' OR (d.active=true AND (s.auth_method='EMR_VERIFIED' OR (d.external_view_allowed=true AND d.external_login_user_id=u.id))))`,[sessionHash,config.idleSeconds])).rows[0];
   assert(row,new AppError(401,'SESSION_EXPIRED','로그인이 만료되었습니다. 다시 로그인해 주세요.'));
   // 알림 자동조회·표시claim은 사용자 활동으로 계산하지 않아 유휴 세션을 무한 연장하지 않습니다.
   if(touch){const updated=await db.query('UPDATE auth_sessions SET last_seen_at=now() WHERE token_hash=$1 AND revoked_at IS NULL RETURNING token_hash',[sessionHash]);

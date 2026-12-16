@@ -1,3 +1,4 @@
+import * as externalLogin from './external-department-login.mjs';
 import * as emr from './emr.mjs';
 import{inventoryApi}from'./inventory-api.mjs';
 import { randomUUID } from 'node:crypto';
@@ -54,6 +55,8 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       assert(environment?.name===config.appEnv,unavailable());
       if(request.method==='POST'&&route==='/api/v1/auth/emr/token'){try{return respond(await emr.issue(db,config,emrTrust,request,body,correlationId),201);}catch(e){await db.transaction(tx=>store.audit(tx,null,'EMR_ISSUE_REJECTED','emr',null,null,null,'FAILURE',correlationId)).catch(()=>{});throw e;}}
       if(request.method==='POST'&&route==='/api/v1/auth/emr/exchange'){const result=await emr.exchange(db,config,emrTrust,request,body,correlationId);attachSession(result.session);return respond({csrf_token:attachCsrf()});}
+      if(request.method==='GET'&&route==='/api/v1/auth/department/options')return respond(await externalLogin.options(db,config,url));
+      if(request.method==='POST'&&route==='/api/v1/auth/department/login'){const result=await externalLogin.departmentLogin(db,config,body,correlationId,surface);if(result.error)throw result.error;attachSession(result.session);return respond({user:result.user,csrf_token:attachCsrf()});}
       if (request.method==='POST'&&route==='/api/v1/auth/login') {
         const result=await login(db,config,body,correlationId,surface);if(result.error)throw result.error;
         attachSession(result.session);return respond({user:result.user,csrf_token:attachCsrf()});
@@ -79,6 +82,10 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         return respond({user:result.user,csrf_token:attachCsrf()});
       }
       assert(!actor.must_change_password,new AppError(403,'PASSWORD_CHANGE_REQUIRED','먼저 비밀번호를 변경해 주세요.'));
+      const externalAccount=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login\/account$/i);
+      if(externalAccount&&request.method==='POST')return respond(await externalLogin.issueAccount(db,actor,externalAccount[1],body,correlationId),201);
+      const externalDepartment=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login$/i);
+      if(externalDepartment){if(request.method==='GET')return respond(await externalLogin.adminView(db,actor,externalDepartment[1]));if(request.method==='PATCH')return respond(await externalLogin.configure(db,actor,externalDepartment[1],body,correlationId));throw store.notFound();}
       if(route.startsWith('/api/v1/inventory/')){repairs.staff(actor);if(corsMethods.includes(request.method))auditTarget={type:'inventory',id:null};return await inventoryApi({db,actor,url,method:request.method,body,respond,headers});}
       if(/^\/api\/v1\/(purchases|purchase-items|purchase-receipts|purchase-dispatches)(\/|$)/.test(route)){
         repairs.staff(actor);const method=request.method,p=route.slice('/api/v1'.length);

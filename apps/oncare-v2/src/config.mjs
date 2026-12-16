@@ -20,6 +20,7 @@ export function loadConfig(env = process.env) {
   const absoluteSeconds = integer('SESSION_ABSOLUTE_TIMEOUT', 28800, 60, 604800);
   if (idleSeconds > absoluteSeconds) throw invalid('유휴 만료는 절대 만료보다 길 수 없습니다.');
   return Object.freeze({ appEnv, origin: base.origin, secure: base.protocol === 'https:', secret,
+    externalDeptDirectoryEnabled: env.EXTERNAL_DEPT_DIRECTORY_ENABLED === 'true',
     databaseUrl: env.DATABASE_URL || '', idleSeconds, absoluteSeconds,
     maxFailures: integer('AUTH_MAX_FAILURES', 5, 2, 30), lockSeconds: integer('AUTH_LOCK_SECONDS', 900, 60, 86400),
     cookieName: base.protocol === 'https:' ? '__Host-oncare2-session' : 'oncare2-local-session',

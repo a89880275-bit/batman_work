@@ -36,3 +36,10 @@
 검증 복구는 새 메모리 PostgreSQL 엔진에서만 수행했다. 실제 DB TRUNCATE/삭제/초기화/복원 없음. SQL 적용 실패는 migrate 트랜잭션 롤백. 적용 후 장애는 쓰기를 중지하고 별도 격리 DB에 백업을 복구·대조한 뒤 복구계획을 승인받는다. 즉시 DROP하는 다운 마이그레이션은 제공하지 않는다.
 
 읽기전용 백업/격리복구 명령: `node --env-file-if-exists=.env scripts/exact-backup.mjs --confirm-environment LOCAL`. 실제 DB명·DB_DATABASE_NAME·app_environment가 개발용으로 확인되어야 한다.
+
+
+## 011_external_department_login.sql (개발 DB만, 2026-12-16)
+
+기존 departments에 `external_view_allowed boolean NOT NULL DEFAULT false`, `external_login_user_id uuid REFERENCES users(id)`를 추가합니다. 허용 시 연결계정 필수 CHECK와 계정 중복 연결 방지 UNIQUE 부분 인덱스를 적용합니다. 신규 테이블·중복 계정 테이블 없음. users/user_roles/login_throttles/auth_sessions/audit_logs/emr_departments 재사용. 001~010 수정 없음. 마이그레이션 장부·체크섬·트랜잭션으로 재실행 중복 적용 방지.
+
+적용 전 69개 테이블3,984행의 정밀 백업 및 격리 복구 검증 완료: 해시 일치, SQL NULL/JSON 보존, 외래키185개·시퀀스15개 검증. 비밀 백업은 .local/backups에만 보관하며 Git/Netlify 공개 산출물에서 제외합니다. 복원은 격리 DB에서 검증하며 기존 개발/운영 DB 삭제·초기화는 수행하지 않습니다.

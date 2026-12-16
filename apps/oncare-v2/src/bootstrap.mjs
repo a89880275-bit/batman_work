@@ -41,6 +41,8 @@ export async function seedTestAccounts(db,appEnv,onCredentials=async()=>{}) {
       const user=(await tx.query(`INSERT INTO users(login_id,display_name,user_type,department_id,password_hash,created_by,updated_by)
         VALUES($1,$2,$3,$4,$5,$6,$6) RETURNING id`,[account.login_id,account.display_name,account.role,dept,account.hash,adminId||null])).rows[0];
       if(account.role==='ADMIN')adminId=user.id;
+      // Explicit synthetic pilot setup only; real/new EMR departments remain opt-out.
+      if(dept)await tx.query('UPDATE departments SET external_view_allowed=true,external_login_user_id=$1 WHERE id=$2',[user.id,dept]);
       await tx.query('INSERT INTO user_roles(user_id,role_code) VALUES($1,$2)',[user.id,account.role]);
       await audit(tx,{id:adminId},'SEED_TEST_USER','users',user.id,null,{id:user.id,login_id:account.login_id,user_type:account.role});
     }

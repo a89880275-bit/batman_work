@@ -1,3 +1,4 @@
+import {renderDepartmentLogin,editExternalDepartment} from './department-login.js';
 import {renderEmrAdmin,departmentSelector,emrEntry} from './emr.js';
 import{renderInventory}from'./inventory.js';
 import { mountNotifications,stopNotifications,renderNotificationAdmin } from './notifications.js';
@@ -26,7 +27,7 @@ async function api(path,method='GET',body,refresh=true,options={}){
   if(!response.ok){
     if(refresh&&payload.error?.code==='CSRF_REJECTED'){await csrf();return api(path,method,body,false,options);}
     const error=new Error(payload.error?.message||'요청을 처리하지 못했습니다.');error.code=payload.error?.code;error.status=response.status;
-    if(response.status===401&&path!=='/auth/login'){stopNotifications('세션 만료');state.user=null;renderLogin('세션이 만료되었습니다. 다시 로그인해 주세요.');}
+    if(response.status===401&&!['/auth/login','/auth/department/login'].includes(path)){stopNotifications('세션 만료');state.user=null;renderLogin('세션이 만료되었습니다. 다시 로그인해 주세요.');}
     throw error;
   }
   return payload.data;
@@ -51,7 +52,8 @@ async function submit(form,work,errorNode){
 function renderLogin(error=''){stopNotifications();
   const errorNode=node('div',{'aria-live':'polite'}),form=node('form',{class:'login-form form-stack'});
   form.append(node('h2',{},location.pathname.includes('/manager')?'전산팀 · 관리자 로그인':location.pathname.includes('/help')?'부서 조회 전용 로그인':'로그인'),field('로그인 아이디','login_id','',{required:true,max:64}),field('비밀번호','password','',{required:true,type:'password',min:1,autocomplete:'current-password'}),errorNode,node('button',{type:'submit',class:'primary'},'로그인'),node('p',{class:'notice'},'부서 공용 계정 또는 수리팀·관리자 개인 계정으로 로그인하세요. 실제 비밀번호는 채팅에 보내지 마세요.'));
-  form.addEventListener('submit',event=>{event.preventDefault();submit(form,async()=>{const result=await api('/auth/login','POST',formData(form));state.csrf=result.csrf_token;await me();state.message=null;await render();},errorNode);});
+  if(location.pathname.includes('/help'))renderDepartmentLogin(form,{node,field,api,onLogin:async result=>{state.csrf=result.csrf_token;await me();state.message=null;await render();}});
+  else form.addEventListener('submit',event=>{event.preventDefault();submit(form,async()=>{const result=await api('/auth/login','POST',formData(form));state.csrf=result.csrf_token;await me();state.message=null;await render();},errorNode);});
   root.replaceChildren(node('div',{class:'environment'},'OnCare 2.0 · 7단계 재고·거래·입고관리 · 기존 시연 앱과 분리'),node('main',{class:'login-page'},node('section',{class:'login-intro'},brand(),node('h1',{},'일산차병원',node('br'),'전산장비 통합관리'),node('p',{class:'muted'},'공통 계정과 기준정보를 서버에서 관리합니다.'),node('p',{class:'notice'},'현장 웹 수리 신청과 수리팀 업무일지를 사용할 수 있습니다. 장비 업무관리와 웹 알림을 사용할 수 있습니다.')),form));
   if(error)errorNode.append(node('div',{class:'error',role:'alert'},error));
 }
@@ -119,7 +121,7 @@ async function renderAdmin(content){
   if(!result.rows.length)panel.append(node('div',{class:'empty'},'조회된 항목이 없습니다.'));
   else if(section==='users')panel.append(table([{label:'아이디'},{label:'사용자'},{label:'유형'},{label:'부서'},{label:'상태'},{label:'최근 로그인',secondary:true},{label:'등록일',secondary:true},{label:'관리'}],result.rows.map(r=>[r.login_id,r.display_name,roles[r.user_type],r.department_name||'—',badge(r.active),date(r.last_login_at),date(r.created_at),node('div',{class:'actions'},button('수정',()=>editUser(r)),button('암호 초기화',()=>resetUser(r)),button('세션 종료',()=>revokeUser(r)),button('잠금 해제',async()=>{try{await api('/admin/emr/accounts/'+r.id+'/unlock','POST',{});message('로그인 잠금을 해제했습니다.',false);}catch(e){message(e.message);}}))])));
   else if(section==='audit-logs')panel.append(table(['일시','작업자','작업','결과','대상','상세'],result.rows.map(r=>[date(r.occurred_at),r.actor_name||'미인증/시스템',r.action,r.result,r.target_type,button('변경내역',()=>openDialog('감사 내역',node('div',{},node('p',{},`요청 ID: ${r.correlation_id}`),node('pre',{class:'audit-json'},JSON.stringify({before:r.before_value,after:r.after_value},null,2)))))])));
-  else panel.append(table(['코드','명칭',...(section==='departments'?['구분']:[]),'순서','상태','관리'],result.rows.map(r=>[r.code,r.name,...(section==='departments'?[categories[r.category]]:[]),r.sort_order,badge(r.active),button('수정',()=>editCode(section,r))])));
+  else panel.append(table(['코드','명칭',...(section==='departments'?['구분']:[]),'순서','상태','관리'],result.rows.map(r=>[r.code,r.name,...(section==='departments'?[categories[r.category]]:[]),r.sort_order,badge(r.active),node('div',{class:'actions'},button('수정',()=>editCode(section,r)),...(section==='departments'?[button('외부 조회 설정',()=>editExternalDepartment(r,{node,field,button,api,openDialog,dialog,message,refresh:render}))]:[]))])));
   panel.append(pager(result));
 }
 async function editUser(record){try{

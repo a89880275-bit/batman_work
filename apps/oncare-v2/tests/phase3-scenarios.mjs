@@ -10,7 +10,7 @@ export async function preparePhase3(f){
  const tag=randomBytes(4).toString('hex'),accounts=[],depts=[];
  for(const [suffix,name]of [['a','테스트 병동 A'],['b','테스트 병동 B']]){
   const d=await ask('/admin/departments','POST',{code:`P3_${tag}_${suffix}`.toUpperCase(),name,category:'WARD',sort_order:100,active:true,notes:'3단계 가상 검증 부서'},201);depts.push(d);
-  const account={login_id:`p3.${tag}.${suffix}`,password:randomBytes(24).toString('base64url')};account.user=await ask('/admin/users','POST',{...account,display_name:name+' 가상 계정',user_type:'DEPARTMENT',department_id:d.id,active:true},201);account.emrRegression=true;accounts.push(account);
+  const account={login_id:`p3.${tag}.${suffix}`,password:randomBytes(24).toString('base64url')};account.user=await ask('/admin/users','POST',{...account,display_name:name+' 가상 계정',user_type:'DEPARTMENT',department_id:d.id,active:true},201);const access=await ask('/admin/departments/'+d.id+'/external-login','PATCH',{expected_version:d.version,allowed:true,user_id:account.user.id});Object.assign(d,access.department);account.emrRegression=true;accounts.push(account);
  }
  const eq=(await ask('/reference/equipment-types')).rows,work=(await ask('/reference/work-types')).rows;
  const ng=eq.find(x=>x.code==='MOUSE');const rows=[];

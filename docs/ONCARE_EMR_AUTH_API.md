@@ -39,3 +39,14 @@
 - 실제 어댑터는 병원 승인 후 mode=HOSPITAL, 내부정보 저장 승인 후 allowInternalMetadata=true로 연결한다. 기본 null은 발급503/쓰기 차단. PRODUCTION의 MOCK는 애플리케이션 생성부터 거절한다.
 
 실제 병원 계약은 미제공이므로 인증 API가 준비됐다고 주장하지 않는다. 개발 모의 서버는 운영 진입점과 분리한다.
+
+
+## 외부 부서 선택 로그인 추가 (2026-12-16)
+
+- `GET /api/v1/auth/department/options?q=정확한코드`: 미인증 조회, 기본 정확한 코드만 허용. `{directory_enabled,departments:[{id,code,name}]}`. 빈 검색은 빈 목록. 공개 검색 승인 설정 시 부서명/코드 부분검색 최대20개. 계정ID·로그인ID·PC·IP·장소 미반환.
+- `POST /api/v1/auth/department/login`: `{department_id,password}` + 기존 CSRF. 자격 검증 후 내부 계정으로 기존 login() 비밀번호/실패제한 로직을 재사용. DEPT_LOGIN 조회 세션. 임의 권한 필드 거절. 기존 ID 로그인도 외부 허용/연결 계정을 서버 검증하므로 우회 불가.
+- `GET /api/v1/admin/departments/:id/external-login`: 관리자만, 부서 버전·허용상태·기존 일반 부서 계정과 최종 로그인일시.
+- `PATCH /api/v1/admin/departments/:id/external-login`: `{expected_version,allowed,user_id}`. 관리자 재검증, mutex/행잠금·낙관 버전, 감사기록.
+- `POST /api/v1/admin/departments/:id/external-login/account`: `{login_id,password}`. 기존 사용자 발급 모듈 재사용, 기존 일반 계정 존재 시409, 동시 발급 직렬화. 계정 사용중지/암호초기화/잠금해제는 기존 관리자 API 유지.
+
+세션 인증 시에도 외부 허용/현재 연결계정을 재검증합니다. 역할·부서·사용 여부를 클라이언트 입력으로 결정하지 않습니다.

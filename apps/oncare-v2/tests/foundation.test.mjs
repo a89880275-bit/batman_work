@@ -93,6 +93,7 @@ test('실제 인증·역할·세션과 DB 저장',async t=>{
     const extra=client(f),account={login_id:'test.extra',password:temporaryPassword};assert.equal((await extra.login(account)).status,200);
     user=(await admin.request('/admin/users?q=test.extra')).data.rows[0];
     let update=await admin.request('/admin/users/'+user.id,'PATCH',{login_id:user.login_id,display_name:'가상 수정 사용자',user_type:'DEPARTMENT',department_id:department.id,active:true,expected_version:user.version});assert.equal(update.status,200);assert.equal((await extra.request('/auth/me')).status,401);
+    const d=(await admin.request('/admin/departments/'+department.id+'/external-login')).data.department;assert.equal((await admin.request('/admin/departments/'+department.id+'/external-login','PATCH',{expected_version:d.version,allowed:true,user_id:user.id})).status,200);
     user=update.data;const reset=await admin.request(`/admin/users/${user.id}/reset-password`,'POST',{password:resetPassword,expected_version:user.version});assert.equal(reset.status,200);
     assert.equal((await extra.login(account,false)).status,401);account.password=resetPassword;assert.equal((await extra.login(account,false)).data.user.must_change_password,true);
   });

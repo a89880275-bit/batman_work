@@ -10,7 +10,7 @@ export const registries = Object.freeze({
   'symptom-templates': { table: 'symptom_templates', label: '장애 증상 문구', type: 'template' },
   'resolution-templates': { table: 'resolution_templates', label: '처리 문구', type: 'template' }
 });
-const snapshotKeys = ['id','login_id','display_name','user_type','department_id','active','must_change_password',
+const snapshotKeys = ['external_view_allowed','external_login_user_id','id','login_id','display_name','user_type','department_id','active','must_change_password',
     'version','code','name','category','sort_order','notes','icon_id','equipment_type_id','body','key','value','locked','portal_visible','operation_kind'];
 export function snapshot(row) { return row ? Object.fromEntries(snapshotKeys.filter(k => Object.hasOwn(row,k)).map(k => [k,row[k]])) : null; }
 export async function audit(tx, actor, action, targetType, targetId, before, after, result = 'SUCCESS', correlationId = randomUUID()) {
