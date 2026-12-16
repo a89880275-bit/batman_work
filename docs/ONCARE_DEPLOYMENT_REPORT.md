@@ -49,3 +49,10 @@ Commit ID/메시지, Push 성공, 테스트 배포ID/URL, 실제DB 점검 수치
 루트.gitattributes에 적용 SQL의 무변환(-text)을 설정해 기존의 서로 다른 줄바꿈까지 원래 바이트로 보존한다. Windows/Linux Git 자동 변환으로 이미 적용된 체크섬이 달라지는 것을 방지한다. SQL 자체나 DB 체크섬을 수정하지 않는다. Delphi7 ANSI 원본은 변환하지 않는다.
 
 v2는 package-lock이 아니라 pnpm-lock.yaml을 사용하므로 npm ci의 잠금파일 미존재 오류를 기록하고 pnpm install --frozen-lockfile --ignore-scripts로 실제 의존성을 확인했다. 기존 루트 npm build/test와 v2 Netlify Functions 번들링은 성공했다.
+
+
+## 실제 테스트 배포 중 확인·해결
+
+사용자가 개발 DB 접속정보와 새 테스트용 세션 비밀값을 해당 Draft에만 전송/설정하는 것을 명시 승인했다. 운영 환경변수는 미변경이다. 기존 Netlify의 비운영 팀 로그인 보호를 유지했고,기존 Google 로그인을 통해 보호된 화면에 진입했다.
+
+초기 사전 ZIP 업로드에서 API 경로 메타데이터가 빠져404가 발생했다. 원본 Functions 재번들링으로 복구했다. 이어 Windows pnpm 링크가 Linux에서 pg 패키지를 찾지 못해,새 build-netlify 스크립트로 생산 의존성14개를 일반 파일로 포장했다. 독립 산출물에서 API와 pg import 성공,비밀값/링크0개를 확인했다. 신규 업무 기능은 추가하지 않았다.

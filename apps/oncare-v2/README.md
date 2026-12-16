@@ -34,3 +34,8 @@ Node.js 22 이상과 pnpm이 필요합니다. LOCAL URL은 http://127.0.0.1:4273
 - [장비 업무 설계·백업 복구](../../docs/ONCARE_EQUIPMENT_MANAGEMENT_DESIGN.md)
 
 장비 등록·설치/교체/이동/회수·외부수리·대체지급/반납·점검을 기존 통합일지에서 관리합니다. 007은 전용 개발 DB에 명시 승인 후 적용하며, 자동 운영배포·재고수량 변경은 하지 않습니다. 기존 작업 데이터와 SQL 체크섬은 보존합니다.
+
+
+## Windows에서 Netlify 테스트 배포 산출물
+
+`pnpm run build`는 `.netlify/deploy-artifact`에 기존 화면·API와 운영 의존성을 일반 파일로 복사한다. pnpm Windows 링크가 Linux Functions에서 끊기는 문제를 방지한다. `.env`,검수 계정,모의 서버,테스트,개발용 DB 도구는 포함하지 않는다. 산출물 폴더에서 `netlify deploy --no-build --functions netlify/functions --dir public --site <기존 사이트ID> --alias <테스트 별칭>`을 사용한다. 운영 플래그는 사용하지 않는다. 테스트별 서버 환경변수는 명시 승인된 개발 DB와 별도 세션 키만 사용한다. 실제값은 Git·문서·명령 예시에 넣지 않는다.

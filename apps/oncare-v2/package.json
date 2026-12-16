@@ -11,7 +11,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "bootstrap-admin": "node --env-file-if-exists=.env scripts/bootstrap-admin.mjs",
-    "seed:test": "node --env-file-if-exists=.env scripts/seed-test.mjs"
+    "seed:test": "node --env-file-if-exists=.env scripts/seed-test.mjs",
+    "build": "node scripts/build-netlify.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"
