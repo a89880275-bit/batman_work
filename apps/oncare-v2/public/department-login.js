@@ -1,5 +1,5 @@
 // Field login uses department selection; it never downloads account/login IDs.
-export function renderDepartmentLogin(form,{node,field,api,onLogin}){
+export function renderDepartmentLogin(form,{node,field,api,onLogin,initialError=''}){
  const err=node('div',{'aria-live':'polite'}),results=node('div',{'aria-live':'polite'}),mode=node('p',{class:'notice'},'부서목록 공개 승인이 확인되지 않아 정확한 부서코드로 조회합니다. 코드 또는 비밀번호는 전산팀에 문의해 주세요.');
  const search=field('부서코드','department_query','',{required:false,max:80}),select=field('부서 선택','department_id','',{required:true,select:[['','부서를 먼저 검색해 주세요']]}),password=field('조회용 비밀번호','password','',{required:true,type:'password',min:1,autocomplete:'current-password'});
  const searchButton=node('button',{type:'button'},'부서 검색'),loginButton=node('button',{type:'submit',class:'primary'},'조회 전용 로그인');let generation=0;
@@ -12,6 +12,7 @@ export function renderDepartmentLogin(form,{node,field,api,onLogin}){
  searchButton.addEventListener('click',load);search.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load();}});
  search.querySelector('input').addEventListener('input',()=>{generation++;select.querySelector('select').replaceChildren(node('option',{value:''},'부서를 다시 검색해 주세요'));});
  form.replaceChildren(node('h2',{},'부서 조회 전용 로그인'),mode,search,searchButton,results,select,password,err,loginButton,node('p',{class:'notice'},'현재 조회 전용으로 접속하셨습니다. 신규 수리 신청은 병원 내부 EMR 프로그램의 전산수리 신청 메뉴를 이용해 주세요.'),node('p',{},'부서코드·비밀번호 발급 및 잠금 해제 문의: 전산팀 8750'));
+ if(initialError)err.append(node('div',{class:'error',role:'alert'},initialError));
  form.addEventListener('submit',async e=>{e.preventDefault();loginButton.disabled=true;err.replaceChildren();try{const result=await api('/auth/department/login','POST',{department_id:select.querySelector('select').value,password:password.querySelector('input').value});password.querySelector('input').value='';await onLogin(result);}catch(error){err.append(node('div',{class:'error',role:'alert'},error.message));}finally{loginButton.disabled=false;}});
  api('/auth/department/options').then(d=>{if(d.directory_enabled){mode.textContent='부서명 또는 부서코드로 검색해 주세요.';search.firstChild.textContent='부서명 또는 부서코드';search.querySelector('input').setAttribute('aria-label','부서명 또는 부서코드');}}).catch(()=>{});
 }

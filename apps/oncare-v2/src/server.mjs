@@ -11,10 +11,10 @@ export function createLocalServer(application) {
       const url=new URL(req.url,application.config.origin);
       if(url.pathname.startsWith('/api/')) {
         const chunks=[];let bytes=0;
-        for await(const chunk of req){bytes+=chunk.length;if(bytes>(url.pathname.startsWith('/api/v1/inventory/')?6291456:((url.pathname.startsWith('/api/v1/purchases')||url.pathname.startsWith('/api/v1/purchase-receipts/'))?262144:16384))){res.writeHead(413,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({error:{code:'BODY_TOO_LARGE',message:'요청이 너무 큽니다.'}}));return;}chunks.push(chunk);}
+        for await(const chunk of req){bytes+=chunk.length;if(bytes>(url.pathname.startsWith('/api/v1/inventory/')?6291456:((url.pathname.startsWith('/api/v1/purchases')||url.pathname.startsWith('/api/v1/purchase-receipts/'))?262144:16384))){if(url.pathname==='/api/v1/help/context'){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end('잘못된 부서정보입니다.');return;}res.writeHead(413,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({error:{code:'BODY_TOO_LARGE',message:'요청이 너무 큽니다.'}}));return;}chunks.push(chunk);}
         const method=req.method;
         const request=new Request(url,{method,headers:req.headers,...(['GET','HEAD'].includes(method)?{}:{body:Buffer.concat(chunks)})});
-        const response=await application.handle(request);
+        const response=await application.handle(request,application.config.appEnv==='LOCAL'?{clientIp:req.socket.remoteAddress}:{});
         for(const [name,value] of response.headers)if(name!=='set-cookie')res.setHeader(name,value);
         const setCookies=response.headers.getSetCookie();if(setCookies.length)res.setHeader('set-cookie',setCookies);
         res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));return;

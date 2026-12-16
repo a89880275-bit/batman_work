@@ -1,7 +1,9 @@
+import {createWorkspace} from './clinical-ui.js';
+import {renderAnonymousHelp} from './help.js';
 import {renderDepartmentLogin,editExternalDepartment} from './department-login.js';
 import {renderEmrAdmin,departmentSelector,emrEntry} from './emr.js';
 import{renderInventory}from'./inventory.js';
-import { mountNotifications,stopNotifications,renderNotificationAdmin } from './notifications.js';
+import { mountNotifications,stopNotifications,renderNotificationAdmin,openNotificationPreferences,activateNotificationSound } from './notifications.js';
 import { renderPortal,renderGuideAdmin,clearPortalRetry } from './portal.js';
 import { renderRepairs,openRepairDetail } from './repairs.js';
 import {renderEquipment,kinds as equipmentKinds} from './equipment.js';
@@ -52,7 +54,7 @@ async function submit(form,work,errorNode){
 function renderLogin(error=''){stopNotifications();
   const errorNode=node('div',{'aria-live':'polite'}),form=node('form',{class:'login-form form-stack'});
   form.append(node('h2',{},location.pathname.includes('/manager')?'전산팀 · 관리자 로그인':location.pathname.includes('/help')?'부서 조회 전용 로그인':'로그인'),field('로그인 아이디','login_id','',{required:true,max:64}),field('비밀번호','password','',{required:true,type:'password',min:1,autocomplete:'current-password'}),errorNode,node('button',{type:'submit',class:'primary'},'로그인'),node('p',{class:'notice'},'부서 공용 계정 또는 수리팀·관리자 개인 계정으로 로그인하세요. 실제 비밀번호는 채팅에 보내지 마세요.'));
-  if(location.pathname.includes('/help'))renderDepartmentLogin(form,{node,field,api,onLogin:async result=>{state.csrf=result.csrf_token;await me();state.message=null;await render();}});
+  if(location.pathname.includes('/help'))renderDepartmentLogin(form,{node,field,api,initialError:error,onLogin:async result=>{state.csrf=result.csrf_token;await me();state.message=null;await render();}});
   else form.addEventListener('submit',event=>{event.preventDefault();submit(form,async()=>{const result=await api('/auth/login','POST',formData(form));state.csrf=result.csrf_token;await me();state.message=null;await render();},errorNode);});
   root.replaceChildren(node('div',{class:'environment'},'OnCare 2.0 · 7단계 재고·거래·입고관리 · 기존 시연 앱과 분리'),node('main',{class:'login-page'},node('section',{class:'login-intro'},brand(),node('h1',{},'일산차병원',node('br'),'전산장비 통합관리'),node('p',{class:'muted'},'공통 계정과 기준정보를 서버에서 관리합니다.'),node('p',{class:'notice'},'현장 웹 수리 신청과 수리팀 업무일지를 사용할 수 있습니다. 장비 업무관리와 웹 알림을 사용할 수 있습니다.')),form));
   if(error)errorNode.append(node('div',{class:'error',role:'alert'},error));
@@ -76,20 +78,14 @@ async function render(){
   if(state.user.user_type==='DEPARTMENT'){stopNotifications();
     const content=node('main',{class:'staff-main'});root.replaceChildren(node('header',{class:'staff-header'},brand(),topActions()),node('div',{class:'environment'},state.env+' · 현장 웹 신청 · 접수 후 진행상태 확인 · 긴급 8750'),content);await renderPortal(content,{node,button,api,field,user:state.user});return;
   }
-  const nav=node('nav',{'aria-label':'업무 메뉴'});
-  for(const [key,label]of [['repairs','전체 업무일지'],['repairs-pending','미완료 업무'],['repairs-completed','완료 업무'],['repairs-history','처리이력 조회'],['repairs-mine','내 담당 업무']])nav.append(button(label,()=>{state.section=key;location.hash=key;render();},state.section===key?'active':''));
-  nav.append(button('신규 웹 신청',()=>{state.section='repairs-web';location.hash=state.section;render();},state.section==='repairs-web'?'active':''));
-  for(const[key,label]of [['equipment','장비 목록'],['equipment-installed','부서별 설치현황'],['equipment-movements','설치·이동·회수 이력'],['external-repairs','외부 수리관리'],['equipment-loans','대체 장비 관리']])nav.append(button(label,()=>{state.section=key;location.hash=key;render();},state.section===key?'active':''));
-  if(state.user.user_type==='ADMIN')nav.append(button('업체정보 관리',()=>{state.section='vendors';location.hash=state.section;render();},state.section==='vendors'?'active':''));
-  for(const[key,label]of [['purchases','거래명세서 · 입고'],['purchase-items','품목 관리'],['purchase-waiting','입고 장비 설치 대기']])nav.append(button(label,()=>{state.section=key;location.hash=key;render();},state.section===key?'active':''));
-  nav.append(button('재고관리',()=>{state.section='inventory';location.hash=state.section;render();},state.section==='inventory'?'active':''));nav.append(planned('통계 및 보고서'));
-  const sidebar=node('aside',{class:'sidebar'},brand(),node('div',{class:'sub'},'WORKSPACE'),nav);
-  if(state.user.user_type==='ADMIN'){
-    sidebar.append(node('div',{class:'sub'},'시스템 관리'),node('nav',{'aria-label':'시스템 관리'},Object.entries(labels).map(([key,label])=>button(label,()=>{state.section=key;state.page=1;state.query='';state.message=null;location.hash=key;render();},state.section===key?'active':''))));
-  }else sidebar.append(node('div',{class:'sub'},'시스템 관리 · 관리자 전용'));
-  const content=node('main',{class:'content'},messageBox());
-  root.replaceChildren(sidebar,node('div',{class:'workspace'},node('header',{class:'topbar'},node('strong',{},state.section.startsWith('repairs')?'수리업무 관리':(state.section==='inventory'?'재고관리':labels[state.section]||'시스템 관리')),topActions()),node('div',{class:'environment'},`${state.env} · Asia/Seoul · 업무 데이터는 DB 기준 · 수리업무·현장 신청 · 7단계 재고 수불·장비 업무·웹 알림`),content));
-  const alertSlot=node('div',{class:'notification-slot'});document.querySelector('.topbar').append(alertSlot);mountNotifications({node,button,field,api,user:state.user,openRepair:async id=>{if(dialog.open){message('입력 중인 업무를 유지했습니다. 현재 창을 정리한 뒤 알림센터에서 업무를 열어 주세요.');return false;}state.section='repairs';location.hash=state.section;await render();await openRepairDetail(id);return true;}},alertSlot);
+  const workItems=[['repairs','전체 업무일지'],['repairs-pending','미완료 업무'],['repairs-completed','완료 업무'],['repairs-history','처리이력 조회'],['repairs-mine','내 담당 업무'],['repairs-web','신규 웹 신청']];
+  const group=(id,label,icon,items)=>({id,label,icon,items:items.map(([key,label])=>({key,label}))});
+  const groups=[group('work','업무관리','work',workItems),group('equipment','장비관리','equipment',[['equipment','장비 목록'],['equipment-installed','부서별 설치현황'],['equipment-movements','설치·이동·회수 이력'],['external-repairs','외부 수리관리'],['equipment-loans','대체 장비 관리'],...(state.user.user_type==='ADMIN'?[['vendors','업체정보 관리']]:[])]),group('purchase','구매 및 검수','purchase',[['purchases','거래명세서 · 입고'],['purchase-items','품목 관리'],['purchase-waiting','입고 장비 설치 대기']]),group('stock','재고 및 소모품','stock',[['inventory','재고관리']])];
+  if(state.user.user_type==='ADMIN')groups.push(group('settings','환경설정','settings',Object.entries(labels)));
+  const currentGroup=groups.find(g=>g.items.some(i=>i.key===state.section))||groups[0],title=currentGroup.items.find(i=>i.key===state.section)?.label||'전체 업무일지';
+  const shell=createWorkspace({n:node,b:button,brand,groups,selected:state.section,title,area:currentGroup.label,user:state.user,role:roles[state.user.user_type],env:state.env,onSelect:key=>{state.section=key;state.page=1;state.query='';state.message=null;location.hash=key;render();},userActions:[button('사용자 정보',()=>openDialog('사용자 정보',node('p',{},state.user.display_name+' · '+roles[state.user.user_type]))),button('비밀번호 변경',()=>openDialog('비밀번호 변경',passwordForm())),button('알림 설정',()=>openNotificationPreferences()),button('알림음 설정',()=>activateNotificationSound()),button('로그아웃',logout)]});
+  const content=shell.content;content.append(messageBox());root.replaceChildren(shell.shell);
+  mountNotifications({node,button,field,api,user:state.user,openRepair:async id=>{if(dialog.open){message('입력 중인 업무를 유지했습니다. 현재 창을 정리한 뒤 알림센터에서 업무를 열어 주세요.');return false;}state.section='repairs';location.hash=state.section;await render();await openRepairDetail(id);return true;}},shell.alertSlot);
   if(state.section.startsWith('emr-'))return renderEmrAdmin(content,state.section.slice(4),{node,button,field,api,user:state.user,dialog,message});
   if(state.section==='inventory')return renderInventory(content,{node,button,field,api,user:state.user,dialog,message});
   if(state.section==='notification-settings')return renderNotificationAdmin(content,{node,button,field,api});
@@ -153,7 +149,13 @@ async function renderSettings(panel){
   }
 }
 const hash=location.hash.slice(1);if(Object.hasOwn(labels,hash)||['repairs','repairs-pending','repairs-completed','repairs-history','repairs-web','repairs-mine','equipment','equipment-installed','equipment-movements','external-repairs','equipment-loans','vendors','inventory','purchases','purchase-items','purchase-waiting'].includes(hash))state.section=hash;
-try{if(location.pathname.replace(/\/$/,'').endsWith('/emr-auth'))await emrEntry({api,node,root});await csrf();await me();if(state.user.auth_method==='EMR_VERIFIED')await departmentSelector({api,node,root,user:state.user});await me();await render();}catch(error){renderLogin(error.status===401?'':error.message);}
+window.addEventListener('hashchange',()=>{if(location.pathname.replace(/\/$/,'')==='/ichacare911/help'&&new URLSearchParams(location.hash.slice(1)).has('context'))location.reload();});
+const anonymousHandled=location.pathname.replace(/\/$/,'')==='/ichacare911/help'&&!new URLSearchParams(location.search).has('view')?await renderAnonymousHelp({root,node,button,field,api}):false;
+if(!anonymousHandled){try{if(location.pathname.replace(/\/$/,'').endsWith('/emr-auth'))await emrEntry({api,node,root});await csrf();await me();if(state.user.auth_method==='EMR_VERIFIED'&&location.pathname.includes('/help'))await departmentSelector({api,node,root,user:state.user});await me();await render();}catch(error){renderLogin(error.status===401?'':error.message);}
 
 
 
+
+}
+
+document.addEventListener('pointerdown',e=>{document.querySelectorAll('.user-menu[open],.notification-menu[open],.column-picker[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false;});});

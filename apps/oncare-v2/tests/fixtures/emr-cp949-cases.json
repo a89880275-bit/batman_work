@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Korean CP949 and JSON UTF8 roundtrip",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA5OjMwOjAwDQo=",
+    "valid": true,
+    "code": "NS01",
+    "name_expected": "외래간호팀"
+  },
+  {
+    "name": "unsorted input chooses newest without changing file",
+    "base64": "TlMwMny6tLW/sKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE1IDA5OjMwOjAwDQpOUzAxfL/ct6Gwo8ijxsB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": true,
+    "code": "NS01",
+    "count": 2
+  },
+  {
+    "name": "duplicate department keeps most recent observation",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA4OjMwOjAwDQpOUzAxfL/ct6Gwo8ijxsB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": true,
+    "count": 1,
+    "code": "NS01"
+  },
+  {
+    "name": "same PC several departments remains candidates",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA5OjMwOjAwDQpOUzAyfLq0tb+wo8ijxsB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTUgMDk6MzA6MDANCg==",
+    "valid": true,
+    "count": 2
+  },
+  {
+    "name": "JSON quotes and backslashes escaped",
+    "base64": "TlMwMXy/3LehICKwo8ijIiDGwHwxOTIuMC4yLjI2fFRFU1RcUEN8MjAyNi0xMi0xNiAwOTozMDowMA0K",
+    "valid": true,
+    "name_expected": "외래 \"간호\" 팀"
+  },
+  {
+    "name": "tie preserves file order",
+    "base64": "TlMwMny6tLW/sKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA5OjMwOjAwDQpOUzAxfL/ct6Gwo8ijxsB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": true,
+    "code": "NS02",
+    "count": 2
+  },
+  {
+    "name": "empty file",
+    "base64": "",
+    "valid": false
+  },
+  {
+    "name": "UTF8 BOM rejected",
+    "base64": "77u/TlMwMXzsmbjrnpjqsITtmLjtjIB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": false
+  },
+  {
+    "name": "UTF16 BOM rejected",
+    "base64": "//5OAFMAMAAxAHwAeMaYtwSsONYA03wAMQA5ADIALgAwAC4AMgAuADIANgB8AFQARQBTAFQALQBQAEMALQBOAFMAMAAwADEAfAAyADAAMgA2AC0AMQAyAC0AMQA2ACAAMAA5ADoAMwAwADoAMAAwAA0ACgA=",
+    "valid": false
+  },
+  {
+    "name": "invalid CP949 byte rejected",
+    "base64": "TlMwMXyBfDE5Mi4wLjIuMjZ8VEVTVC1QQ3wyMDI2LTEyLTE2IDA5OjMwOjAwDQo=",
+    "valid": false
+  },
+  {
+    "name": "header rejected",
+    "base64": "REVQVENEfERFUFROTXxJUEFERFJ8UENOQU1FfExBU1RMT0dJTg0K",
+    "valid": false
+  },
+  {
+    "name": "LF only rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA5OjMwOjAwCg==",
+    "valid": false
+  },
+  {
+    "name": "CR only rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDA5OjMwOjAwDQ==",
+    "valid": false
+  },
+  {
+    "name": "missing field rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQw0K",
+    "valid": false
+  },
+  {
+    "name": "extra field rejected",
+    "base64": "TlMwMXy/3LehfLCjyKPGwHwxOTIuMC4yLjI2fFRFU1QtUEMtTlMwMDF8MjAyNi0xMi0xNiAwOTozMDowMA0K",
+    "valid": false
+  },
+  {
+    "name": "empty code rejected",
+    "base64": "fL/ct6Gwo8ijxsB8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": false
+  },
+  {
+    "name": "empty name rejected",
+    "base64": "TlMwMXx8MTkyLjAuMi4yNnxURVNULVBDLU5TMDAxfDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": false
+  },
+  {
+    "name": "empty PC rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8fDIwMjYtMTItMTYgMDk6MzA6MDANCg==",
+    "valid": false
+  },
+  {
+    "name": "impossible date rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTAyLTMwIDA5OjMwOjAwDQo=",
+    "valid": false
+  },
+  {
+    "name": "compact old timestamp rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2MTIxNjA5MzAwMA0K",
+    "valid": false
+  },
+  {
+    "name": "invalid clock time rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuMjZ8VEVTVC1QQy1OUzAwMXwyMDI2LTEyLTE2IDI0OjYxOjAwDQo=",
+    "valid": false
+  },
+  {
+    "name": "invalid IPv4 rejected",
+    "base64": "TlMwMXy/3LehsKPIo8bAfDE5Mi4wLjIuOTk5fFRFU1QtUEMtTlMwMDF8MjAyNi0xMi0xNiAwOTozMDowMA0K",
+    "valid": false
+  },
+  {
+    "name": "control character rejected",
+    "base64": "TlMwMXy/3LehALCjyKPGwHwxOTIuMC4yLjI2fFRFU1QtUEMtTlMwMDF8MjAyNi0xMi0xNiAwOTozMDowMA0K",
+    "valid": false
+  },
+  {
+    "name": "candidate count bounded",
+    "base64": "TlMwMHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwMXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwMnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwM3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwNHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwNXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwNnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwN3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwOHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMwOXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxMHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxMXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxMnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxM3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxNHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxNXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxNnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxN3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxOHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMxOXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyMHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyMXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyMnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyM3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyNHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyNXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyNnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyN3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyOHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMyOXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzMHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzMXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzMnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzM3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzNHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzNXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzNnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzN3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzOHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlMzOXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0MHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0MXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0Mnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0M3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0NHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0NXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0Nnywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0N3ywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0OHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM0OXywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0KTlM1MHywobvzus68rXwxOTIuMC4yLjI2fFRFU1QtUEN8MjAyNi0xMi0xNiAwOTozMDowMA0K",
+    "valid": false
+  }
+]

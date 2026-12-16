@@ -1,3 +1,4 @@
+import {icon} from './clinical-ui.js';
 let state=null;
 const titles={NEW_WEB_REQUEST:'신규 신청',UNACCEPTED_REMINDER:'미접수 재알림',ASSIGNED:'담당자 지정',REASSIGNED:'담당자 변경',REQUEST_CANCELLED:'신청 취소'};
 const fmt=x=>x?new Date(x).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false}):'없음';
@@ -12,7 +13,12 @@ export function mountNotifications(h,slot){if(!['ADMIN','TECHNICIAN'].includes(h
  slot.append(state.root);controls(state);
 }
 function request(s,path,method='GET',body,signal){return s.h.api('/notifications'+path,method,body,true,{signal});}
-function controls(s){if(s.stopped)return;const {node:n,button:b}=s.h;s.root.replaceChildren(b('🔔 알림 '+(s.count??'—'),()=>center(s)),n('span',{class:'connection '+(s.failures?'offline':''),'data-notification-connection':''},s.status+(s.leader?'':' · 탭 조정 중')),n('small',{},'마지막 정상 조회 '+fmt(s.lastOk)),b('알림 새로고침',()=>refresh(s)),b('알림 설정',()=>preferences(s)),b(s.audio?.state==='running'?'알림음 활성화됨':'알림음 활성화',()=>activateSound(s,true)));
+function controls(s){if(s.stopped)return;const {node:n,button:b}=s.h;const menuOpen=Boolean(s.root.querySelector('.notification-menu')?.open);
+ const bell=b('',()=>center(s),'notification-bell');bell.append(icon('bell'),n('span',{},'알림 '+(s.count??'—')));bell.setAttribute('aria-label','알림 '+(s.count??'—'));bell.title='알림센터 열기';
+ const connection=n('span',{class:'connection connection-compact '+(s.failures?'offline':''),'data-notification-connection':'',title:s.status+' · 마지막 정상 조회 '+fmt(s.lastOk)},s.status);
+ const menuAction=(label,fn)=>b(label,()=>{const current=s.root.querySelector('.notification-menu');if(current)current.open=false;return fn();});
+ const more=n('details',{class:'notification-menu'},n('summary',{'aria-label':'알림 메뉴'},icon('settings')),n('div',{class:'notification-menu-body'},menuAction('알림 새로고침',()=>refresh(s)),menuAction('알림 설정',()=>preferences(s)),menuAction(s.audio?.state==='running'?'알림음 활성화됨':'알림음 활성화',()=>activateSound(s,true))));
+ more.open=menuOpen;s.root.replaceChildren(connection,bell,more);
  if(s.notice)s.root.append(n('small',{'data-notification-notice':'',class:'notice',role:'status'},s.notice));
  if(s.failures)s.root.append(n('small',{class:'error'},'신규 알림 확인이 지연될 수 있습니다. 마지막 확인 건수를 유지합니다.'));
 }
@@ -28,7 +34,7 @@ async function poll(s){if(s.stopped||s.busy||!s.leader)return;s.busy=true;s.stat
   s.cursor=data.cursor;s.primed=true;s.count=data.unread_count;const previousPrefs=s.prefs;s.prefs=data.preferences;applyPopupSettings(s,previousPrefs);s.settings=data.settings;s.lastOk=data.server_time;s.failures=0;s.status='정상 연결';
   for(const item of data.updates||[])if(item.read_at||item.dismissed_at||item.resolved_at||item.status==='CANCELLED'||(['NEW_WEB_REQUEST','UNACCEPTED_REMINDER'].includes(item.event_type)&&item.status!=='REQUESTED'))removeToast(s,item.recipient_id);
   await showBatch(s,data);
-  document.querySelectorAll('[data-notification-pending]').forEach(el=>el.textContent='신규 웹 신청 '+(data.pending_web_count??''));
+  document.querySelectorAll('[data-notification-pending]').forEach(el=>el.textContent=(el.dataset.notificationPending==='number'?'':'신규 웹 신청 ')+(data.pending_web_count??''));
   s.channel?.postMessage({type:'STATE',tab:s.tab,cursor:s.cursor,count:s.count,lastOk:s.lastOk,status:s.status});
  }catch(e){if(s.stopped||!s.leader)return;if(e.status===401||e.status===403){s.status='세션 만료';s.failures++;controls(s);s.stopped=true;s.release?.();return;}s.failures++;s.status=navigator.onLine===false?'연결 끊김':'연결 끊김';controls(s);}
  finally{clearTimeout(s.delay);clearTimeout(deadline);s.busy=false;if(!s.stopped){controls(s);if(s.leader){const interval=(s.settings?.poll_seconds||30)*1000,backoff=Math.min(300000,interval*2**Math.min(s.failures,4));s.timer=setTimeout(()=>poll(s),s.failures?backoff:interval);}}}
@@ -73,3 +79,6 @@ export async function renderNotificationAdmin(content,h){const {node:n,button:b,
  const users=n('fieldset',{},n('legend',{},'신규·재알림 개별 수신 대상 (미선택이면 역할 전체)'));for(const u of s.available_users){const input=n('input',{type:'checkbox',name:'recipient',value:u.id});input.checked=s.recipient_user_ids.includes(u.id);users.append(n('label',{class:'check'},input,u.display_name));}form.append(users,f('업무시간 외 정책','after_hours_policy',s.after_hours_policy,{select:[['UNCONFIRMED','담당자 확인 전 미확정'],['INFORMATION_ONLY','안내만 등록 (시간표 강제 적용 없음)']]}),f('업무시간 외 안내','after_hours_note',s.after_hours_note,{textarea:true,max:200}),n('p',{class:'notice'},'개발 기본값 30초·5분·10분·3회·90일입니다. 야간/휴일 담당과 대응시간은 별도 확정해야 합니다. 보관기간은 조회 범위이며 자료를 자동 삭제하지 않습니다. 접속자가 없으면 재알림 생성이 지연됩니다. 표시를 끄더라도 알림센터 기록은 유지됩니다.'),err,n('button',{type:'submit',class:'primary'},'알림 운영설정 저장'));
  form.addEventListener('submit',async e=>{e.preventDefault();const save=form.querySelector('[type=submit]');save.disabled=true;try{const data=Object.fromEntries(new FormData(form));for(const k of ['poll_seconds','first_reminder_minutes','repeat_reminder_minutes','max_reminders','retention_days'])data[k]=Number(data[k]);for(const k of ['new_request_enabled','reminder_enabled'])data[k]=form.elements[k].checked;data.recipient_roles=['TECHNICIAN','ADMIN'].filter(r=>form.elements['role_'+r].checked);delete data.role_ADMIN;delete data.role_TECHNICIAN;data.recipient_user_ids=[...form.querySelectorAll('[name=recipient]:checked')].map(x=>x.value);delete data.recipient;data.expected_version=s.version;await api('/admin/notification-settings','PATCH',data);await renderNotificationAdmin(content,h);}catch(e){err.replaceChildren(n('p',{class:'error'},e.message));}finally{save.disabled=false;}});content.append(form);}catch(e){content.append(n('div',{class:'error'},e.message));}}
 
+
+export function openNotificationPreferences(){if(state&&!state.stopped)return preferences(state);}
+export function activateNotificationSound(){if(state&&!state.stopped)return preferences(state);}

@@ -1,12 +1,26 @@
 export async function emrEntry({api,node:n,root}){
  const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'','/ichacare911/help/emr-auth');
- if(!token)throw new Error('EMR 접속정보가 없습니다. EMR 메뉴에서 다시 실행해 주세요.');
- root.replaceChildren(n('main',{class:'change-page'},n('h1',{},'EMR 연계 인증 확인 중')));
- await api('/auth/emr/exchange','POST',{token});history.replaceState(null,'','/ichacare911/help');
+ try{
+  if(!token)throw new Error('EMR 접속정보가 없습니다. EMR 메뉴에서 다시 실행하거나 조회 전용으로 로그인해 주세요.');
+  root.replaceChildren(n('main',{class:'change-page'},n('h1',{},'EMR 연계 인증 확인 중')));
+  await api('/auth/emr/exchange','POST',{token});history.replaceState(null,'','/ichacare911/help');
+ }catch(error){
+  // Failed new EMR entry must not keep a previous HELP login usable behind the fallback form.
+  try{await api('/auth/logout','POST',{});}catch{}
+  history.replaceState(null,'','/ichacare911/help');throw error;
+ }
 }
 export async function departmentSelector({api,node:n,root,user}){
- if(!user.capabilities?.CAN_REQUEST)return;const rows=await api('/auth/emr/departments');if(rows.length<2)return;
- await new Promise(resolve=>{const form=n('form',{class:'panel form-stack'}),select=n('select',{'aria-label':'사용 부서'}),error=n('p',{role:'alert'});for(const d of rows){const o=n('option',{value:d.code,disabled:d.active===false},d.code+' · '+d.name+' · 최근 사용 '+(d.last_used_at?new Date(d.last_used_at).toLocaleString('ko-KR'):'처음 사용'));o.selected=d.code===user.emr_current?.code;select.append(o);}form.append(n('h1',{},'EMR 인증 완료 · 사용 부서 선택'),n('p',{},'현재 부서: '+(user.emr_current?.name||'')),n('p',{},'신청 PC: '+(user.emr_pc?.computer_name||'미제공')+' · '+(user.emr_pc?.ip_address||'IP 미제공')),select,error,n('button',{type:'submit',class:'primary'},'선택 부서로 접속'));form.onsubmit=async e=>{e.preventDefault();try{if(select.value!==user.emr_current?.code)await api('/auth/emr/select-department','POST',{department_code:select.value});resolve();}catch(e){error.textContent=e.message;}};root.replaceChildren(n('main',{class:'change-page'},form));});
+ if(!user.capabilities?.CAN_REQUEST)return;
+ const rows=await api('/auth/emr/departments');if(rows.length<2)return; // Keep existing single-department automatic entry.
+ const date=value=>value?new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false}):'미제공';
+ await new Promise(resolve=>{
+  const form=n('form',{class:'panel form-stack'}),select=n('select',{'aria-label':'사용 부서'}),error=n('p',{role:'alert'}),submit=n('button',{type:'submit',class:'primary'},'선택 부서로 접속');let busy=false;
+  for(const d of rows){const recent=d.last_login_at?'EMR 최근 로그인 '+date(d.last_login_at):'최근 OnCare 사용 '+date(d.last_used_at),o=n('option',{value:d.code,disabled:d.active===false},d.code+' · '+d.name+' · '+recent+(d.active===false?' · 사용 중지':''));o.selected=d.code===user.emr_current?.code;select.append(o);}
+  form.append(n('h1',{},'EMR 인증 완료 · 사용 부서 선택'),n('p',{},'현재 로그인 부서: '+(user.emr_current?.name||'')),n('p',{class:'notice'},'EMR에서 사용 권한이 확인된 부서만 선택할 수 있습니다.'),n('p',{},'신청 PC: '+(user.emr_pc?.computer_name||'미제공')+' · '+(user.emr_pc?.ip_address||'IP 미제공')),select,error,submit);
+  form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;error.textContent='';try{const chosen=rows.find(d=>d.code===select.value&&d.active!==false);if(!chosen)throw new Error('사용 가능한 부서를 선택해 주세요.');if(chosen.code!==user.emr_current?.code)await api('/auth/emr/select-department','POST',{department_code:chosen.code});resolve();}catch(e){error.textContent=e.message;}finally{busy=false;submit.disabled=false;}};
+  root.replaceChildren(n('main',{class:'change-page'},form));
+ });
 }
 export async function renderEmrAdmin(host,kind,{node:n,button:b,field:f,api,message},query=''){
  host.replaceChildren(n('h1',{},({departments:'EMR 부서 현황',devices:'PC 현황관리',locations:'장소관리','auth-logs':'EMR 인증이력'})[kind]||'EMR 관리'));

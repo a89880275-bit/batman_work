@@ -1,3 +1,4 @@
+import {createHelpHandler} from './help-context.mjs';
 import * as externalLogin from './external-department-login.mjs';
 import * as emr from './emr.mjs';
 import{inventoryApi}from'./inventory-api.mjs';
@@ -26,7 +27,8 @@ function userView(actor) {
 export function createApplication({config=loadConfig(),db=createDatabase(config),emrTrust=null}={}) {
   if(emrTrust?.mode==='MOCK'&&config.appEnv==='PRODUCTION')throw new Error('Mock EMR provider is forbidden in production.');
   const baseConfig=config;
-  return {config,db,async handle(request) {
+  return {config,db,async handle(request,connection={}) {
+    if(new URL(request.url).pathname.startsWith('/api/v1/help/'))return createHelpHandler({db,config:baseConfig})(request,connection);
     const surface=request.headers.get('x-oncare-surface');
     const config=['help','manager'].includes(surface)?{...baseConfig,cookieName:baseConfig.cookieName+'-'+surface,csrfCookieName:baseConfig.csrfCookieName+'-'+surface}:baseConfig;
     const correlationId=randomUUID(), headers=new Headers({'content-type':'application/json; charset=utf-8','cache-control':'no-store',
