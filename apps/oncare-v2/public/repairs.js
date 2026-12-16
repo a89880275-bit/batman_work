@@ -1,3 +1,4 @@
+import {fetchDownload} from './download.js';
 import {openEquipmentWork,addRepairAssetPicker,openAssetDetail} from './equipment.js';
 const statusNames={REQUESTED:'신청',ACCEPTED:'접수',IN_PROGRESS:'처리 중',COMPLETED:'완료',CANCELLED:'취소'};
 const sourceNames={PHONE:'전화',DIRECT:'직접',WEB:'웹'};
@@ -98,6 +99,6 @@ function actionForm(r,action){const {node:n,button:b,field:f,user}=ui,form=n('fo
  bindSave(form,async key=>{const data={...Object.fromEntries(new FormData(form)),command_id:key,expected_version:r.version};if(data.completed_at)data.completed_at=iso(data.completed_at);if('detail_status_id'in data)data.detail_status_id=data.detail_status_id||null;
  await ui.api(`/repairs/${r.id}`+(action==='edit'?'':'/'+action),action==='edit'?'PATCH':'POST',data);dirty=false;await refreshList();await showDetail(r.id);});open(names[action]+' · '+r.repair_no,form);
 }
-async function download(){try{const response=await fetch('/api/v1/repairs/export?'+params().replace('mode=web','mode=all&status=REQUESTED&request_source=WEB').replace('mode=mine','mode=all&assigned_user_id='+ui.user.id),{credentials:'same-origin'});if(!response.ok){const json=await response.json();throw new Error(json.error?.message||'다운로드 실패');}const href=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=href;a.download='OnCare-worklog.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}catch(e){ui.message(e.message);}}
+async function download(){try{const response=await fetchDownload('/api/v1/repairs/export?'+params().replace('mode=web','mode=all&status=REQUESTED&request_source=WEB').replace('mode=mine','mode=all&assigned_user_id='+ui.user.id));if(!response.ok){const json=await response.json();throw new Error(json.error?.message||'다운로드 실패');}const href=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=href;a.download='OnCare-worklog.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}catch(e){ui.message(e.message);}}
 
 export {showDetail as openRepairDetail};
