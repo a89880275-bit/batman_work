@@ -8,6 +8,10 @@ export function fetchDownload(path){
 export async function downloadFile(path,name){
  const response=await fetchDownload(path);
  if(!response.ok){let message='다운로드하지 못했습니다.';try{message=(await response.json()).error?.message||message;}catch{}throw Error(message);}
- const href=URL.createObjectURL(await response.blob()),anchor=document.createElement('a');
+ saveDownload(await response.blob(),name);
+}
+
+export function saveDownload(blob,name){
+ const href=URL.createObjectURL(blob),anchor=document.createElement('a');
  anchor.href=href;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
 }

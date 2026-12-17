@@ -497,3 +497,86 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .clinical-pro .heading .actions { grid-template-columns: 1fr; }
  .clinical-pro .repair-summary .kpi-label { white-space: normal; overflow-wrap: anywhere; }
 }
+/* Weekly work report: screen and A4 output use the same aggregate markup. */
+.weekly-report { min-width: 0; }
+.clinical-pro .weekly-report > .heading { align-items: center; }
+.weekly-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; }
+.clinical-pro .weekly-controls { padding: 10px 12px; }
+.weekly-week-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekly-controls label { width: 168px; }
+.weekly-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.weekly-live { color: #7c370c; background: #fff0d9; border-radius: 5px; padding: 3px 7px; font-size: 12px; }
+.weekly-note,.weekly-footnote { margin: 5px 0 10px; color: var(--cw-muted); font-size: 12px; }
+.weekly-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0 0 12px; }
+.weekly-kpi { color: #17669d; background: #e5effb; border-radius: 8px; padding: 10px 13px; min-width: 0; }
+.weekly-kpi[data-metric="1"] { color: #047857; background: #e1f2ea; }
+.weekly-kpi[data-metric="2"] { color: #a34707; background: #fff0d9; }
+.weekly-kpi[data-metric="3"] { color: #29485f; background: #e4edf5; }
+.weekly-kpi dt { font-size: 13px; font-weight: 600; }
+.weekly-kpi dd { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.clinical-pro .weekly-output .panel { padding: 12px; }
+.weekly-output h2 { font-size: 16px; margin: 0 0 8px; }
+.weekly-table .table-scroll { overflow: auto; }
+.weekly-table table { min-width: 690px; }
+.clinical-pro .content[data-workspace-area=reports] .weekly-table th[scope=row] { position: static; color: inherit; background: transparent; }
+.weekly-table tr :is(th,td):not(:first-child) { text-align: right; }
+.weekly-table tfoot { background: #eaf2fa; font-weight: 700; }
+.clinical-pro .content[data-workspace-area=reports] .weekly-table tfoot th[scope=row] { background: transparent; color: #172d40; }
+.weekly-charts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-top: 12px; }
+.weekly-bars { list-style: none; margin: 0; padding: 0; }
+.weekly-bar-item { min-width: 0; }
+.weekly-bars.daily { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+.weekly-bars.daily li { display: flex; flex-direction: column-reverse; text-align: center; gap: 6px; }
+.weekly-track { display: flex; position: relative; align-items: center; background: #edf2f7; min-width: 0; border-radius: 4px; }
+.weekly-bar { background: #17669d; border-radius: 3px; display: block; }
+.weekly-bars.daily .weekly-track { height: 132px; align-items: end; justify-content: center; border-bottom: 1px solid #cbd5e1; padding-top: 19px; }
+.weekly-bars.daily .weekly-bar { width: 68%; height: var(--weekly-value); }
+.weekly-bars.daily .weekly-bar-value { position: absolute; bottom: min(var(--weekly-value),calc(100% - 19px)); left: 0; right: 0; font-size: 13px; }
+.weekly-bars.equipment li { display: grid; grid-template-columns: minmax(76px,34%) minmax(0,1fr); gap: 7px; align-items: center; margin-bottom: 5px; }
+.weekly-bars.equipment .weekly-track { padding-right: 36px; min-height: 18px; }
+.weekly-bars.equipment .weekly-bar { width: var(--weekly-value); height: 11px; }
+.weekly-bars.equipment .weekly-bar-value { position: absolute; right: 5px; font-size: 12px; }
+.weekly-bar-label { overflow-wrap: anywhere; font-size: 12px; }
+.weekly-footnote { margin-top: 10px; }
+@media(max-width:720px) {
+ .weekly-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .weekly-charts { grid-template-columns: minmax(0,1fr); }
+ .weekly-bars.daily .weekly-track { height: 100px; }
+}
+@page oncare-weekly { size: A4 landscape; margin: 9mm; }
+@media print {
+ html:has(.weekly-report),body:has(.weekly-report),body:has(.weekly-report) #app { background: white; min-height: 0; }
+ body:has(.weekly-report) .clinical-shell { min-height: 0; background: white; }
+ body:has(.weekly-report) .clinical-shell :is(.sidebar,.sidebar-backdrop,.topbar),
+ body:has(.weekly-report) .clinical-shell .content > :not(.weekly-report),
+ body:has(.weekly-report) :is(.weekly-screen-only,.app-notification-root,.notification-toasts,.notification-dialog,#editor)
+ { display: none !important; }
+ body:has(.weekly-report) .clinical-shell :is(.workspace,.content) { width: 100%; max-width: none; min-height: 0 !important; margin: 0; padding: 0; background: white; }
+ .weekly-report { page: oncare-weekly; color: #172d40; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+ .clinical-pro .weekly-report > .heading { margin: 0 0 3px; }
+ .clinical-pro .weekly-report h1 { font-size: 16pt; }
+ .weekly-period { font-size: 10pt; }
+ .weekly-note,.weekly-footnote { font-size: 8pt; margin: 3px 0 5px; }
+ .weekly-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0 0 7px; gap: 6px; break-inside: avoid; }
+ .weekly-kpi { padding: 4px 7px; }
+ .weekly-kpi dt { font-size: 8pt; }
+ .weekly-kpi dd { font-size: 15pt; }
+ .clinical-pro .weekly-output .panel { padding: 5px 7px; }
+ .weekly-output h2 { font-size: 10pt; margin: 0 0 4px; }
+ .clinical-pro .content[data-workspace-area=reports] .weekly-table .table-scroll { overflow: visible; }
+ .weekly-table table { width: 100%; min-width: 0; }
+ .weekly-table thead { display: table-header-group; }
+ .weekly-table tfoot { display: table-row-group; }
+ .weekly-table tr,.weekly-bar-item { break-inside: avoid; }
+ .clinical-pro .content[data-workspace-area=reports] .weekly-report .weekly-table table :is(th,td) {
+  position: static; height: auto; padding: 1px 4px; line-height: 1.15; font-size: 8pt;
+ }
+ .weekly-charts { grid-template-columns: minmax(0,1fr) minmax(0,1fr); margin-top: 6px; gap: 7px; break-inside: avoid; }
+ .weekly-charts.weekly-large { display: block; break-inside: auto; }
+ .weekly-large > section + section { margin-top: 6px; }
+ .weekly-bars.daily .weekly-track { height: 65px; }
+ .weekly-bars.equipment li { margin-bottom: 1px; line-height: 1.12; }
+ .weekly-bars.equipment .weekly-track { min-height: 11px; }
+ .weekly-bars.equipment .weekly-bar { height: 6px; }
+ .weekly-bar-label,.weekly-bars .weekly-bar-value { font-size: 7.5pt; }
+}

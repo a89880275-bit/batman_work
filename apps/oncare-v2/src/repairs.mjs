@@ -21,7 +21,7 @@ function input(body,keys){v.fields(body,keys);const out={};for(const key of edit
  else if(key==='cost_type')out[key]=v.enumValue(body[key],['UNKNOWN','PAID','FREE']);
  else if(key==='requested_at')out[key]=past(body[key]);
 }return out;}
-async function currentStaff(tx,actor){
+export async function currentStaff(tx,actor){
  const row=(await tx.query('SELECT active,user_type,credential_version,must_change_password FROM users WHERE id=$1 FOR SHARE',[actor.id])).rows[0];
  assert(row?.active&&['ADMIN','TECHNICIAN'].includes(row.user_type)&&!row.must_change_password&&row.credential_version===actor.credential_version,denied());
  if(actor.session_hash)assert((await tx.query('SELECT 1 FROM auth_sessions WHERE token_hash=$1 AND revoked_at IS NULL AND expires_at>now()',[actor.session_hash])).rows[0],denied());

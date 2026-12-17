@@ -12,6 +12,8 @@ import * as store from './store.mjs';
 import * as v from './validation.mjs';
 import * as repairs from './repairs.mjs';
 import { exportRepairs } from './repair-export.mjs';
+import {weeklyReport} from './weekly-report.mjs';
+import {exportWeeklyReport} from './weekly-report-export.mjs';
 import * as portal from './portal.mjs';
 import * as notifications from './notifications.mjs';
 import * as equipment from './equipment.mjs';
@@ -88,6 +90,10 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       if(externalAccount&&request.method==='POST')return respond(await externalLogin.issueAccount(db,actor,externalAccount[1],body,correlationId),201);
       const externalDepartment=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login$/i);
       if(externalDepartment){if(request.method==='GET')return respond(await externalLogin.adminView(db,actor,externalDepartment[1]));if(request.method==='PATCH')return respond(await externalLogin.configure(db,actor,externalDepartment[1],body,correlationId));throw store.notFound();}
+      if(request.method==='GET'&&route==='/api/v1/reports/weekly-work'){
+        const report=await weeklyReport(db,actor,url.searchParams);
+        return respond({...report,xlsxBase64:exportWeeklyReport(report).toString('base64')});
+      }
       if(route.startsWith('/api/v1/inventory/')){repairs.staff(actor);if(corsMethods.includes(request.method))auditTarget={type:'inventory',id:null};return await inventoryApi({db,actor,url,method:request.method,body,respond,headers});}
       if(/^\/api\/v1\/(purchases|purchase-items|purchase-receipts|purchase-dispatches)(\/|$)/.test(route)){
         repairs.staff(actor);const method=request.method,p=route.slice('/api/v1'.length);

@@ -6,6 +6,7 @@ import{renderInventory}from'./inventory.js';
 import { mountNotifications,stopNotifications,renderNotificationAdmin,openNotificationPreferences,activateNotificationSound } from './notifications.js';
 import { renderPortal,renderGuideAdmin,clearPortalRetry } from './portal.js';
 import { renderRepairs,openRepairDetail } from './repairs.js';
+import {renderWeeklyReport} from './weekly-report.js';
 import {renderEquipment,kinds as equipmentKinds} from './equipment.js';
 import {renderPurchases} from './purchases.js';
 const state={user:null,csrf:null,env:'LOCAL',section:'repairs',page:1,query:'',message:null};
@@ -80,13 +81,14 @@ async function render(){
   }
   const workItems=[['repairs','전체 업무일지'],['repairs-pending','미완료 업무'],['repairs-completed','완료 업무'],['repairs-history','처리이력 조회'],['repairs-mine','내 담당 업무'],['repairs-web','신규 웹 신청']];
   const group=(id,label,icon,items)=>({id,label,icon,items:items.map(([key,label])=>({key,label}))});
-  const groups=[group('work','업무관리','work',workItems),group('equipment','장비관리','equipment',[['equipment','장비 목록'],['equipment-installed','부서별 설치현황'],['equipment-movements','설치·이동·회수 이력'],['external-repairs','외부 수리관리'],['equipment-loans','대체 장비 관리'],...(state.user.user_type==='ADMIN'?[['vendors','업체정보 관리']]:[])]),group('purchase','구매 및 검수','purchase',[['purchases','거래명세서 · 입고'],['purchase-items','품목 관리'],['purchase-waiting','입고 장비 설치 대기']]),group('stock','재고 및 소모품','stock',[['inventory','재고관리']])];
+  const groups=[group('work','업무관리','work',workItems),group('equipment','장비관리','equipment',[['equipment','장비 목록'],['equipment-installed','부서별 설치현황'],['equipment-movements','설치·이동·회수 이력'],['external-repairs','외부 수리관리'],['equipment-loans','대체 장비 관리'],...(state.user.user_type==='ADMIN'?[['vendors','업체정보 관리']]:[])]),group('purchase','구매 및 검수','purchase',[['purchases','거래명세서 · 입고'],['purchase-items','품목 관리'],['purchase-waiting','입고 장비 설치 대기']]),group('stock','재고 및 소모품','stock',[['inventory','재고관리']]),group('reports','통계 및 보고서','columns',[['weekly-work','주간 업무보고']])];
   if(state.user.user_type==='ADMIN')groups.push(group('settings','환경설정','settings',Object.entries(labels)));
   const currentGroup=groups.find(g=>g.items.some(i=>i.key===state.section))||groups[0],title=currentGroup.items.find(i=>i.key===state.section)?.label||'전체 업무일지';
   const shell=createWorkspace({n:node,b:button,brand,groups,selected:state.section,title,area:currentGroup.label,user:state.user,role:roles[state.user.user_type],env:state.env,onLogout:logout,onSelect:key=>{state.section=key;state.page=1;state.query='';state.message=null;location.hash=key;render();},userActions:[button('사용자 정보',()=>openDialog('사용자 정보',node('p',{},state.user.display_name+' · '+roles[state.user.user_type]))),button('비밀번호 변경',()=>openDialog('비밀번호 변경',passwordForm())),button('알림 설정',()=>openNotificationPreferences()),button('알림음 설정',()=>activateNotificationSound()),button('로그아웃',logout)]});
   const content=shell.content;content.append(messageBox());root.replaceChildren(shell.shell);
   mountNotifications({node,button,field,api,user:state.user,openRepair:async id=>{if(dialog.open){message('입력 중인 업무를 유지했습니다. 현재 창을 정리한 뒤 알림센터에서 업무를 열어 주세요.');return false;}state.section='repairs';location.hash=state.section;await render();await openRepairDetail(id);return true;}},shell.alertSlot);
   if(state.section.startsWith('emr-'))return renderEmrAdmin(content,state.section.slice(4),{node,button,field,api,user:state.user,dialog,message});
+  if(state.section==='weekly-work')return renderWeeklyReport(content,{node,button,field,api});
   if(state.section==='inventory')return renderInventory(content,{node,button,field,api,user:state.user,dialog,message});
   if(state.section==='notification-settings')return renderNotificationAdmin(content,{node,button,field,api});
   if(['purchases','purchase-items','purchase-waiting'].includes(state.section))return renderPurchases(content,{node,button,field,api,user:state.user,dialog,message},state.section);
@@ -149,7 +151,7 @@ async function renderSettings(panel){
     form.addEventListener('submit',e=>{e.preventDefault();submit(form,async()=>{const value=row.key==='maintenance_banner'?input.value:(input.value===''?null:Number(input.value));await api(`/admin/settings/${row.key}`,'PATCH',{value,expected_version:row.version});state.message={text:'설정을 저장했습니다.',error:false};await render();},document.querySelector('#message'));});panel.append(form);
   }
 }
-const hash=location.hash.slice(1);if(Object.hasOwn(labels,hash)||['repairs','repairs-pending','repairs-completed','repairs-history','repairs-web','repairs-mine','equipment','equipment-installed','equipment-movements','external-repairs','equipment-loans','vendors','inventory','purchases','purchase-items','purchase-waiting'].includes(hash))state.section=hash;
+const hash=location.hash.slice(1);if(Object.hasOwn(labels,hash)||['repairs','repairs-pending','repairs-completed','repairs-history','repairs-web','repairs-mine','equipment','equipment-installed','equipment-movements','external-repairs','equipment-loans','vendors','inventory','purchases','purchase-items','purchase-waiting','weekly-work'].includes(hash))state.section=hash;
 window.addEventListener('hashchange',()=>{if(location.pathname.replace(/\/$/,'')==='/ichacare911/help'&&new URLSearchParams(location.hash.slice(1)).has('context'))location.reload();});
 const anonymousHandled=location.pathname.replace(/\/$/,'')==='/ichacare911/help'&&!new URLSearchParams(location.search).has('view')?await renderAnonymousHelp({root,node,button,field,api}):false;
 if(!anonymousHandled){try{if(location.pathname.replace(/\/$/,'').endsWith('/emr-auth'))await emrEntry({api,node,root});await csrf();await me();if(state.user.auth_method==='EMR_VERIFIED'&&location.pathname.includes('/help'))await departmentSelector({api,node,root,user:state.user});await me();await render();}catch(error){renderLogin(error.status===401?'':error.message);}
