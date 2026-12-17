@@ -123,3 +123,91 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .repair-entry-form .dialog-actions { flex-wrap: wrap; }
  .notification-center button, .repair-entry-form .dialog-actions button { min-height: 44px; }
 }
+/* Clinical Quick Workspace. Scope the HELP layout to its anonymous surface. */
+.help-workspace {
+  --help-navy: #15334b; --help-primary: #17669d; --help-border: #d8e2ec;
+  min-height: 100vh; background: #f4f7fb; color: #172d40;
+  font: 14px/1.5 Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+.help-workspace [hidden] { display: none !important; }
+.help-header { background: var(--help-navy); color: #fff; }
+.help-header-inner, .help-container { max-width: 1200px; margin: auto; padding-inline: 24px; }
+.help-header-inner, .help-intro, .help-card-heading, .help-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.help-header-inner { min-height: 60px; padding-block: 8px; }
+.help-header a { color: #fff; text-underline-offset: 4px; padding-block: 8px; }
+.help-brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.help-brand strong { font-size: 23px; letter-spacing: -.04em; }
+.help-brand span { color: #c5d7e6; font-size: 11px; letter-spacing: .08em; }
+.help-container { padding-block: 22px 32px; }
+.help-intro { margin-bottom: 16px; }
+.help-intro h1 { margin: 0; }
+.help-intro p, .help-muted, .help-pc-reference { color: #52687c; margin: 4px 0 0; }
+.help-emergency, .help-linked, .help-privacy { display: inline-flex; align-items: center; gap: 7px; }
+.help-emergency, .help-notice, .help-privacy { color: #b45309; }
+.help-emergency, .help-linked { background: #fff7eb; padding: 6px 10px; border-radius: 6px; font-weight: 700; }
+.help-linked { background: #eaf7f2; color: #116b58; }
+.help-linked svg { color: #16836b; }
+.help-notice { background: #fff7eb; padding: 9px 12px; border-radius: 8px; margin: 0 0 12px; }
+.help-fields { min-width: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.help-card { min-width: 0; border: 1px solid var(--help-border); background: #fff; border-radius: 10px; padding: 14px 16px; }
+.help-card h2, .help-equipment legend { font-size: 16px; font-weight: 750; margin: 0 0 9px; }
+.help-card-heading { justify-content: flex-start; margin-bottom: 8px; }
+.help-card-heading h2 { margin: 0 auto 0 0; }
+.help-link-button { color: var(--help-primary); border: 0; text-decoration: underline; background: transparent; padding-inline: 2px; }
+.help-department { display: grid; gap: 8px; }
+.help-department select { color: #123956; font-weight: 700; }
+.help-equipment-section { grid-column: 2; }
+.help-equipment { min-inline-size: 0; margin: 0; }
+.help-equipment-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.help-equipment-option { display: block; position: relative; min-width: 0; cursor: pointer; }
+.help-equipment-option input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
+.help-equipment-option span {
+  border: 1px solid var(--help-border); border-radius: 8px; display: flex; align-items: center;
+  gap: 7px; min-height: 44px; padding: 6px 8px; overflow-wrap: anywhere;
+}
+.help-equipment-option svg, .help-workspace p svg { flex-shrink: 0; }
+.help-equipment-option input:checked + span { border-color: var(--help-primary); background: #eaf4fc; color: #124f7a; }
+.help-equipment-option input:focus-visible + span { outline: 3px solid #85b9e7; outline-offset: 2px; }
+.help-pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-bottom: 8px; }
+.help-card label { min-width: 0; gap: 4px; }
+.help-card input:not([type=radio]), .help-card select { min-height: 42px; }
+.help-device { border-top: 1px solid var(--help-border); margin-top: 10px; padding-top: 8px; }
+.help-device summary, .help-guides summary { cursor: pointer; font-weight: 700; }
+.help-pc-reference { overflow-wrap: anywhere; margin-bottom: 8px; }
+.help-card textarea { min-height: 116px; }
+.help-privacy { line-height: 1.45; margin-bottom: 0; }
+.help-guides details { border-top: 1px solid var(--help-border); margin-top: 9px; padding-top: 9px; }
+.help-guides p { margin-block: 6px; }
+.help-guide-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.help-guide-actions [aria-pressed=true] { background: #eaf4fc; border-color: var(--help-primary); }
+.help-selection, .help-error { margin: 8px 0; }
+.help-selection { color: #116b58; }
+.help-error { color: #b91c1c; }
+.help-error:empty, .help-selection:empty, .help-notice:empty { display: none; }
+.help-actions { justify-content: flex-end; margin-top: 12px; }
+.help-actions > button { min-width: 112px; min-height: 44px; }
+.help-workspace button.primary { background: var(--help-primary); border-color: var(--help-primary); }
+.help-result { max-width: 570px; margin: auto; text-align: center; padding: 25px 16px; }
+.help-result .help-actions { justify-content: center; }
+.help-result-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eaf7f2; color: #16836b; margin-bottom: 10px; }
+.help-receipt { display: grid; gap: 2px; margin-bottom: 10px; }
+.help-receipt strong { color: var(--help-primary); font-size: 26px; overflow-wrap: anywhere; }
+.help-result dl { display: grid; grid-template-columns: auto minmax(0,auto); gap: 6px 12px; justify-content: center; text-align: left; }
+.help-result dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .help-fields { grid-template-columns: 1fr; }
+  .help-equipment-section { grid-column: auto; }
+  .help-equipment-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .help-header-inner, .help-container { padding-inline: 12px; }
+  .help-container { padding-top: 16px; }
+  .help-card { padding: 12px; }
+  .help-header-inner { gap: 2px 12px; }
+  .help-header a { font-size: 13px; }
+  .help-brand { gap: 5px; }
+  .help-brand strong { font-size: 20px; }
+  .help-actions > button { flex: 1; min-width: 0; }
+}

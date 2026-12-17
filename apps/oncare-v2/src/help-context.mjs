@@ -35,17 +35,26 @@ async function rate(db,c,ip,operation,max){
 }
 async function environment(db,c){assert((await db.query('SELECT name FROM app_environment WHERE singleton')).rows[0]?.name===c.appEnv,new AppError(500,'HELP_UNAVAILABLE','서버 설정을 확인해 주세요.'));}
 async function matchDepartments(tx,rows){
- const known=(await tx.query('SELECT id,code,name FROM departments WHERE active AND external_help_allowed AND code=ANY($1::text[])',[rows.map(x=>x.code)])).rows;
- return rows.flatMap(r=>{const d=known.find(x=>x.code===r.code);return d?[{...d,last_login_at:r.last_login_at}]:[];});
+ const known=(await tx.query('SELECT id,code,name,active,external_help_allowed FROM departments WHERE code=ANY($1::text[])',[rows.map(row=>row.code)])).rows;
+ const byCode=new Map(known.map(department=>[department.code,department]));
+ const departments=rows.flatMap(row=>{
+  const department=byCode.get(row.code);
+  if(!department?.active||!department.external_help_allowed)return [];
+  return [{id:department.id,code:department.code,name:department.name,last_login_at:row.last_login_at}];
+ });
+ return {departments,matched:known.length,unmatched:rows.filter(row=>!byCode.has(row.code))};
 }
 async function issue(db,c,body){
  const rows=parseDeptInfo(body),raw=token();
  await db.transaction(async tx=>{
   // Expired reference data is short lived; lock-skipping cleanup never changes business rows.
   await tx.query(`DELETE FROM help_contexts WHERE key_hash IN (SELECT key_hash FROM help_contexts WHERE expires_at<=now() ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED)`);
-  const matched=await matchDepartments(tx,rows);
-  for(const r of rows.filter(r=>!matched.some(d=>d.code===r.code)))await tx.query(`INSERT INTO help_unknown_departments(code) SELECT $1 WHERE (SELECT count(*) FROM help_unknown_departments)<1000 ON CONFLICT(code) DO UPDATE SET last_seen_at=now(),occurrences=LEAST(help_unknown_departments.occurrences+1,1000000)`,[r.code]);
-  const context={departments:matched,pcs:c.helpPcMetadata?rows.filter(r=>matched.some(d=>d.code===r.code)).map(r=>({code:r.code,...r.pc})):[]};
+  const {departments,unmatched}=await matchDepartments(tx,rows);
+  for(const r of unmatched)await tx.query(`INSERT INTO help_unknown_departments(code) SELECT $1 WHERE (SELECT count(*) FROM help_unknown_departments)<1000 ON CONFLICT(code) DO UPDATE SET last_seen_at=now(),occurrences=LEAST(help_unknown_departments.occurrences+1,1000000)`,[r.code]);
+  const context={
+   references:rows.map(({code,last_login_at})=>({code,last_login_at})),
+   pcs:c.helpPcMetadata?rows.filter(row=>departments.some(department=>department.code===row.code)).map(row=>({code:row.code,...row.pc})):[]
+  };
   await tx.query("INSERT INTO help_contexts(key_hash,context,expires_at) VALUES($1,$2::jsonb,now()+interval '60 seconds')",[hash(c,'context',raw),JSON.stringify(context)]);
  });return raw;
 }
@@ -124,8 +133,20 @@ export function createHelpHandler({db,config}){return async(request,connection={
   }
   if(path==='/api/v1/help/context/consume'&&request.method==='POST'){
    v.fields(b,['context_key']);assert(typeof b.context_key==='string'&&/^[A-Za-z0-9_-]{43}$/.test(b.context_key),bad());
-   const context=await db.transaction(async tx=>{const row=(await tx.query('SELECT *,expires_at>now() valid FROM help_contexts WHERE key_hash=$1 FOR UPDATE',[hash(config,'context',b.context_key)])).rows[0];assert(row&&row.valid&&!row.consumed_at,new AppError(400,'HELP_CONTEXT_EXPIRED','연계정보가 만료되었거나 이미 사용되었습니다. 부서를 직접 선택해 주세요.'));const refs=await matchDepartments(tx,row.context.departments||[]);await tx.query("UPDATE help_contexts SET consumed_at=now(),context='{}'::jsonb WHERE key_hash=$1",[row.key_hash]);return{departments:refs,pcs:config.helpPcMetadata?(row.context.pcs||[]).filter(p=>refs.some(d=>d.code===p.code)):[]};});
-   return formResponse(db,config,context);
+   return await db.transaction(async tx=>{
+    const row=(await tx.query('SELECT *,expires_at>now() valid FROM help_contexts WHERE key_hash=$1 FOR UPDATE',[hash(config,'context',b.context_key)])).rows[0];
+    assert(row,new AppError(400,'HELP_CONTEXT_INVALID','EMR 부서정보를 불러오지 못했습니다.'));
+    assert(!row.consumed_at,new AppError(400,'HELP_CONTEXT_USED','이미 사용된 EMR 부서정보 연계키입니다.'));
+    assert(row.valid,new AppError(400,'HELP_CONTEXT_EXPIRED','EMR 부서정보 연계키가 만료되었습니다.'));
+    const stored=row.context||{};
+    const {departments,matched,unmatched}=await matchDepartments(tx,stored.references||stored.departments||[]);
+    const counts=stored.references?{received:stored.references.length,matched,unregistered:unmatched.length,eligible:departments.length}:null;
+    const pcs=config.helpPcMetadata?(stored.pcs||[]).filter(pc=>departments.some(department=>department.code===pc.code)):[];
+    const outcome=departments.length?'MATCHED':!counts?'UNAVAILABLE':matched?'NO_ELIGIBLE_DEPARTMENT':'NO_REGISTERED_DEPARTMENT';
+    await tx.query("UPDATE help_contexts SET consumed_at=now(),context='{}'::jsonb WHERE key_hash=$1",[row.key_hash]);
+    const response={departments,pcs,outcome,counts};
+    return departments.length?formResponse(tx,config,{departments,pcs},response):json(response);
+   });
   }
   const f=await form(db,config,request);
   if(path==='/api/v1/help/guides'&&request.method==='GET'){const eq=new URL(request.url).searchParams.get('equipment_type_id');v.uuid(eq);return json((await db.query('SELECT g.id,g.title,g.symptom,g.steps,g.precautions,g.contact_when,g.version FROM selfcare_guides g JOIN equipment_types e ON e.id=g.equipment_type_id WHERE g.equipment_type_id=$1 AND g.active AND e.active ORDER BY g.sort_order,g.id',[eq])).rows);}
