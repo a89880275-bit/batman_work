@@ -211,3 +211,289 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
   .help-brand strong { font-size: 20px; }
   .help-actions > button { flex: 1; min-width: 0; }
 }
+/* Clinical Pro Workspace, UI-M2/M3 pilot on the full worklog. */
+.clinical-shell.clinical-pro {
+  --cw-sidebar: #203e56;
+  --cw-grid-head: #29485f;
+  --cw-bg: #edf2f7;
+  --cw-text: #172d40;
+  --cw-muted: #475569;
+  --cw-line: #cbd5e1;
+  --cw-stripe: #f4f7fb;
+  --cw-hover: #eaf2fa;
+  --cw-selection: #dcebfa;
+  --cw-selected-menu: var(--cw-primary);
+  --sidebar-width: 212px;
+}
+.clinical-pro.sidebar-collapsed { --sidebar-width: 60px; }
+.clinical-pro .sidebar { background: var(--cw-sidebar); }
+.clinical-pro .nav-group + .nav-group { border-top: 1px solid #49657b; padding-top: 4px; }
+.clinical-pro .topbar {
+  height: 54px; min-height: 54px; padding-inline: 18px;
+  color: #fff; background: var(--cw-navy); border-color: var(--cw-navy);
+}
+.clinical-pro .topbar-left, .clinical-pro .topbar-right { gap: 9px; }
+.pro-wordmark { flex: none; white-space: nowrap; font-size: 18px; font-weight: 800; letter-spacing: -.035em; }
+.clinical-pro .breadcrumb { border-inline-start: 1px solid #58738a; padding-inline-start: 10px; }
+.clinical-pro .breadcrumb small, .clinical-pro .topbar .user-identity small { color: #d5e4ef; }
+.clinical-pro .topbar .icon-button, .clinical-pro .topbar .environment-badge, .clinical-pro .topbar .pro-header-action {
+  color: #fff; background: transparent; border-color: #638097;
+}
+.clinical-pro .environment-badge { background: #244c67; white-space: nowrap; }
+.clinical-pro .environment-badge[data-env=PRODUCTION] { background: #135e50; }
+.clinical-pro .topbar .connection-compact { color: #a3edd2; }
+.clinical-pro .topbar .connection-compact.offline { color: #ffc0bb; }
+.clinical-pro .topbar .user-menu-body, .clinical-pro .notification-menu-body,
+.clinical-pro .notification-controls [data-notification-notice] { color: var(--cw-text); }
+.clinical-pro .topbar :focus-visible, .clinical-pro .sidebar :focus-visible { outline-color: #a8d7ff; }
+.clinical-pro .content { padding: 16px 18px 20px; }
+.clinical-pro .heading { margin-bottom: 12px; }
+.clinical-pro .heading .actions button { min-height: 36px; font-size: 13px; }
+.clinical-pro .repair-summary { gap: 12px; margin-bottom: 7px; }
+.clinical-pro .repair-summary button {
+  --metric-ink: #17669d; --metric-bg: #e5effb;
+  color: var(--metric-ink); background: var(--metric-bg);
+  border-color: transparent; border-radius: 8px; min-height: 79px;
+}
+.clinical-pro .repair-summary button:hover { border-color: var(--metric-ink); }
+.clinical-pro .repair-summary button[data-kpi=today_completed] { --metric-ink: #047857; --metric-bg: #e1f2ea; }
+.clinical-pro .repair-summary button[data-kpi=pending] { --metric-ink: #a34707; --metric-bg: #fff0d9; }
+.clinical-pro .repair-summary button[data-kpi=in_progress] { --metric-ink: #6d28d9; --metric-bg: #eeeafa; }
+.clinical-pro .repair-summary button[data-kpi=pending_web] { --metric-ink: #0e7490; --metric-bg: #e1f3f7; }
+.clinical-pro .repair-summary button[data-kpi] :is(.kpi-label,.kpi-value,.kpi-icon) { color: inherit; }
+.clinical-pro .kpi-label { font-size: 13px; font-weight: 600; }
+.clinical-pro .kpi-value { font-size: 31px; }
+.clinical-pro .summary-strip { margin-bottom: 9px; }
+.clinical-pro .summary-strip button[data-kpi=long_pending] { color: #b91c1c; }
+.clinical-pro .repair-search {
+  padding: 10px 12px 7px; margin: 0 0 10px;
+  background: #fff; border: 1px solid var(--cw-line); border-radius: 8px;
+}
+.clinical-pro .quick-periods { margin-bottom: 7px; }
+.clinical-pro .quick-periods button { min-height: 32px; }
+.clinical-pro .quick-periods :is([aria-pressed=true],.pro-period-selected) {
+  background: var(--cw-primary); color: #fff; border-color: var(--cw-primary);
+}
+.clinical-pro .repair-search details { margin-top: 5px; }
+.clinical-pro .repair-table { max-height: calc(100dvh - 355px); }
+.clinical-pro .repair-table table { width: var(--pro-grid-width,100%); min-width: var(--pro-grid-width,100%); }
+.clinical-pro .repair-table th {
+  height: 40px; padding: 7px 10px;
+  background: var(--cw-grid-head); color: #fff; border-inline-end: 1px solid #527187;
+}
+.clinical-pro .repair-table th:nth-child(-n+2) { background: var(--cw-grid-head); }
+.clinical-pro .repair-table th > button { background: transparent; color: inherit; }
+.clinical-pro .repair-table th[aria-sort] > button { font-weight: 700; }
+.clinical-pro .repair-table th[aria-sort=ascending] > button::after { content: ' ↑'; }
+.clinical-pro .repair-table th[aria-sort=descending] > button::after { content: ' ↓'; }
+.clinical-pro .repair-table .column-resize { border-color: #527187; }
+.clinical-pro .repair-table th :focus-visible { outline-color: #acd4fb; }
+.clinical-pro .repair-table td { height: 42px; font-size: 14px; color: var(--cw-ink); }
+.clinical-pro .repair-table td > button { font-size: inherit; }
+.clinical-pro .repair-table[data-density=compact] td { height: 35px; font-size: 14px; }
+.clinical-pro .repair-table tbody tr { --pro-row: #fff; background: var(--pro-row); }
+.clinical-pro .repair-table tbody tr:nth-child(even) { --pro-row: var(--cw-stripe); }
+.clinical-pro .repair-table tbody tr:hover { --pro-row: var(--cw-hover); }
+.clinical-pro .repair-table tbody tr.selected { --pro-row: var(--cw-selection); }
+.clinical-pro .repair-table tbody tr > [data-column] { background: var(--pro-row); }
+.clinical-pro .repair-table :is(th,td)[data-column=status] {
+  position: sticky; left: var(--pro-status-offset,193px); border-inline-end: 1px solid var(--cw-line);
+}
+.clinical-pro .repair-table td[data-column=status] { z-index: 3; }
+.clinical-pro .repair-table th[data-column=status] { z-index: 5; }
+.clinical-pro .repair-table tr.selected td[data-column=index] { border-inline-start: 2px solid var(--cw-primary); }
+.clinical-pro .status { border: none; padding: 4px 6px; }
+.clinical-pro .status.REQUESTED { color: #1d4ed8; background: #dbeafe; }
+.clinical-pro .status.ACCEPTED { color: #b45309; background: #fef3c7; }
+.clinical-pro .status.IN_PROGRESS { color: #6d28d9; background: #ede9fe; }
+.clinical-pro .status.COMPLETED { color: #047857; background: #d1fae5; }
+.clinical-pro .status.CANCELLED { color: #475569; background: #e2e8f0; }
+.pro-overdue, .pro-overdue-indicator { color: #b91c1c; }
+.pro-overdue { font-size: 12px; font-weight: 600; }
+.pro-overdue-indicator svg, .pro-overdue svg { width: 12px; height: 12px; vertical-align: -1px; margin-inline-end: 3px; }
+.clinical-pro .repair-table td[data-column=index] { padding-inline: 5px; }
+@media(max-width:1024px) {
+  .clinical-shell.clinical-pro, .clinical-pro.sidebar-collapsed { --sidebar-width: 0px; }
+  .clinical-pro .topbar .pro-header-action { display: none; }
+}
+@media(max-width:700px) {
+  .clinical-pro .topbar { padding-inline: 9px; gap: 5px; }
+  .clinical-pro .topbar-left, .clinical-pro .topbar-right { gap: 5px; }
+  .clinical-pro .pro-wordmark { font-size: 14px; }
+  .clinical-pro .breadcrumb { display: none; }
+  .clinical-pro .heading .actions { grid-template-columns: 1fr 1fr; }
+  .clinical-pro .heading .actions .primary { grid-column: 1/-1; }
+  .clinical-pro .environment-badge { display: inline; font-size: 9px; padding-inline: 3px; }
+  .clinical-pro .content { padding-inline: 12px; }
+  .clinical-pro .repair-table { max-height: 480px; }
+}
+/* UI-M4: the existing worklog detail surface. */
+.worklog-detail .detail-head { padding: 12px 14px; background: var(--cw-surface); }
+.worklog-detail .detail-head h2 { margin: 2px 0 6px; color: var(--cw-ink); }
+.worklog-detail .detail-body { min-height: 0; padding: 0 14px; overscroll-behavior: contain; }
+.detail-section { padding: 12px 0; border-bottom: 1px solid var(--cw-line); }
+.detail-section:last-child { border-bottom: 0; }
+.detail-section h3 { margin: 0 0 9px; font-size: 15px; font-weight: 700; }
+.detail-section .detail-facts { grid-template-columns: 94px minmax(0,1fr); margin: 0; gap: 5px 10px; }
+.detail-section .detail-facts dt, .detail-section .detail-facts dd { font-size: 13px; }
+.detail-section > button { margin-top: 9px; }
+.detail-note { border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; background: var(--cw-stripe); overflow-wrap: anywhere; }
+.detail-note h4, .detail-note p { margin: 0; }
+.detail-note p { margin-top: 4px; }
+.detail-timeline { margin: 0; list-style: none; padding: 0 0 0 9px; }
+.detail-timeline .detail-history { position: relative; border-bottom: 0; border-inline-start: 1px solid var(--cw-line); padding: 5px 0 9px 12px; }
+.detail-history::before { content: ''; position: absolute; inset: 10px auto auto -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--cw-primary); }
+.worklog-detail .detail-footer { background: var(--cw-surface); padding: 9px 14px; display: grid; gap: 7px; }
+.worklog-detail .detail-footer .detail-actions { margin: 0; padding: 0; border: 0; }
+.worklog-detail .detail-footer button { min-height: 34px; }
+@media(max-width:700px) {
+ .clinical-pro .worklog-layout.detail-open .worklog-detail { top: 54px; max-height: calc(100dvh - 54px); }
+ .worklog-detail .detail-footer button { min-height: 40px; }
+}
+@media(min-width:1600px) {
+ .worklog-layout.detail-open .worklog-detail { max-height: var(--worklog-detail-height,calc(100dvh - 100px)); }
+}
+/* UI-M5: scoped styling for work entry, detail and processing dialogs. */
+#editor:has(.repair-modal-content) {
+ width: min(820px,calc(100% - 32px)); max-width: none; max-height: min(90dvh,920px);
+ border: 1px solid #cbd5e1; color: #172d40; background: #edf2f7; overflow: hidden;
+}
+#editor[open]:has(.repair-modal-content) { display: grid; grid-template-rows: auto minmax(0,1fr); }
+#editor:has(.repair-action-form) { width: min(680px,calc(100% - 32px)); }
+#editor:has(.repair-modal-content) > .dialog-head {
+ min-width: 0; padding: 11px 16px; gap: 12px; background: var(--cw-navy); color: #fff; border-bottom: 0;
+}
+#editor:has(.repair-modal-content) > .dialog-head h2 { margin: 0; overflow-wrap: anywhere; }
+#editor:has(.repair-modal-content) > .dialog-head button { min-height: 36px; flex: none; }
+#editor:has(.repair-modal-content) > .dialog-body {
+ min-height: 0; min-width: 0; padding: 12px 14px 0;
+ overflow: auto; overscroll-behavior: contain;
+}
+.repair-modal-content { display: grid; gap: 10px; min-width: 0; }
+.repair-modal-content .repair-form-section,
+.repair-modal-content > details,
+.repair-modal-content .equipment-dynamic {
+ background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; margin: 0; padding: 12px;
+}
+.repair-modal-content .form-grid, .repair-modal-content .equipment-dynamic > div { gap: 10px 12px; }
+.repair-modal-content :is(label, .equipment-picker) { min-width: 0; }
+.repair-modal-content label { gap: 5px; }
+.repair-modal-content :is(input:not([type=checkbox]),select) { min-height: 38px; padding: 6px 8px; }
+.repair-modal-content textarea { min-height: 104px; padding: 8px; }
+.repair-modal-content summary { font-weight: 650; cursor: pointer; }
+.repair-modal-content details[open] > .form-grid { margin-top: 10px; }
+.repair-modal-content .work-kind-buttons { margin: 0; gap: 6px; }
+.repair-modal-content .work-kind-buttons button { min-height: 36px; padding: 5px 8px; }
+.repair-modal-content > .notice, .repair-modal-content .repair-form-feedback { margin: 0; padding-block: 0; }
+.repair-modal-content .repair-form-feedback:empty,
+.repair-modal-content .dialog-actions:empty,
+.repair-modal-content > .notice:empty { display: none; }
+.repair-modal-content .dialog-actions {
+ position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end;
+ gap: 8px; flex-wrap: wrap; margin: 0; padding: 10px 0; background: #edf2f7;
+ border-top: 1px solid #cbd5e1;
+}
+.repair-modal-content .dialog-actions button { padding: 6px 12px; min-height: 38px; }
+.repair-modal-content button.primary { background: var(--cw-primary); border-color: var(--cw-primary); color: #fff; }
+.repair-modal-content .repair-danger-submit { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+.repair-action-context { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.repair-modal-content .status { display: inline-flex; justify-self: start; align-items: center; gap: 5px; }
+.repair-detail-modal .repair-detail { margin: 8px 0 0; }
+.repair-detail-modal .repair-detail dd { min-width: 0; overflow-wrap: anywhere; }
+.repair-modal-history details { padding: 8px 0; border-top: 1px solid #cbd5e1; }
+.repair-modal-history h3 { margin-bottom: 8px; }
+@media(max-width:540px) {
+ #editor:has(.repair-modal-content) { width: calc(100% - 16px); max-height: 94dvh; }
+ #editor:has(.repair-modal-content) > .dialog-head,
+ #editor:has(.repair-modal-content) > .dialog-body { padding-inline: 10px; }
+ .repair-modal-content :is(input:not([type=checkbox]),select), .repair-modal-content .dialog-actions button { min-height: 44px; }
+ .repair-modal-content .dialog-actions button { flex: 1 1 auto; }
+}
+/* UI-M6: existing MANAGER modules share the worklog tokens. */
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) > h1 { margin-bottom: 12px; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) > .panel { margin-bottom: 12px; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .panel,
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .form-grid > * { min-width: 0; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .toolbar { gap: 8px; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) form.toolbar,
+.clinical-pro .equipment-panel .repair-search,
+.clinical-pro .pro-search-card {
+ display: flex; align-items: end; flex-wrap: wrap; gap: 8px;
+ margin: 0 0 12px; padding: 10px; background: var(--cw-stripe);
+ border: 1px solid var(--cw-line); border-radius: 8px;
+}
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) :is(form.toolbar,.equipment-panel .repair-search) > label {
+ flex: 1 1 148px; min-width: 120px; max-width: 320px;
+}
+.clinical-pro .equipment-panel .repair-search details { flex-basis: 100%; }
+.clinical-pro .equipment-panel .repair-search details[open] { display: flex; flex-wrap: wrap; gap: 8px; }
+.clinical-pro .equipment-panel .repair-search details[open] summary { flex-basis: 100%; }
+.clinical-pro .equipment-panel .repair-search details label { flex: 1 1 148px; margin: 0; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) form :is(button[type=submit]:not(.danger)) {
+ background: var(--cw-primary); border-color: var(--cw-primary); color: #fff;
+}
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) :is(.table-scroll,.table-wrap) {
+ max-width: 100%; overflow: auto; border: 1px solid var(--cw-line); border-radius: 8px;
+}
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) table th {
+ color: #fff; background: var(--cw-grid-head); border-inline-end: 1px solid #527187;
+}
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) table td { font-size: 14px; color: var(--cw-text); }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) table tbody tr:hover { background: var(--cw-hover); }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) :is(.table-scroll,.table-wrap) + :is(.table-scroll,.table-wrap) { margin-top: 10px; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .pagination { border-top: 0; padding-inline: 0; }
+.clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .panel > .toolbar:first-child { margin-bottom: 10px; }
+.clinical-pro .pro-module-nav { padding: 8px; border: 1px solid var(--cw-line); border-radius: 8px; background: #fff; }
+.clinical-pro .pro-module-nav [aria-pressed=true] { background: var(--cw-primary); color: #fff; border-color: var(--cw-primary); }
+.clinical-pro .pro-record-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 10px; }
+.clinical-pro .pro-record-list article { overflow-wrap: anywhere; }
+.clinical-pro .pro-record-list article p { margin-block: 6px; }
+.clinical-pro .pro-record-list article > button + button { margin-inline-start: 5px; }
+.clinical-pro .pro-record-list pre { overflow: auto; }
+.clinical-pro .pro-search-card input { flex: 1 1 230px; width: auto; }
+.clinical-pro .content[data-workspace-area=settings] > form.form-stack {
+ max-width: 880px; padding: 14px; background: #fff; border: 1px solid var(--cw-line); border-radius: 8px;
+}
+.clinical-pro .content[data-workspace-area=settings] > form.form-stack > button[type=submit] { justify-self: start; }
+#app:has(.clinical-pro) ~ #editor:not(:has(.repair-modal-content)) { max-height: 90dvh; }
+#app:has(.clinical-pro) ~ #editor:not(:has(.repair-modal-content)) > .dialog-head {
+ position: sticky; top: 0; z-index: 4; gap: 10px; background: var(--cw-navy); color: #fff;
+}
+#app:has(.clinical-pro) ~ #editor:not(:has(.repair-modal-content)) > .dialog-head h2 { overflow-wrap: anywhere; }
+#app:has(.clinical-pro) ~ #editor:not(:has(.repair-modal-content)) > .dialog-body :where(table,.form-grid,.form-stack) { min-width: 0; }
+#app:has(.clinical-pro) ~ #editor:not(:has(.repair-modal-content)) > .dialog-body th {
+ background: #29485f; color: #fff;
+}
+@media(max-width:700px) {
+ .clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) .panel { padding: 12px; }
+ .clinical-pro .content[data-workspace-area]:not([data-workspace-area=work]) :is(.table-scroll,.table-wrap) table { min-width: 560px; }
+}
+/* UI-M7: retain readable controls when browser zoom reduces the layout viewport. */
+.clinical-pro :is(.table-scroll,.table-wrap)[tabindex]:focus-visible {
+ outline: 2px solid var(--cw-primary); outline-offset: 2px;
+}
+#editor:has(.repair-modal-content) > .dialog-body { scroll-padding-block-end: 90px; }
+@media(max-width:520px) {
+ .clinical-pro .repair-table th[data-column=status] { left: auto; z-index: 2; }
+ .clinical-pro .repair-table td[data-column=status] { position: static; }
+}
+@media(max-width:350px) {
+ .clinical-pro .topbar { padding-inline: 6px; }
+ .clinical-pro .pro-wordmark { font-size: 13px; }
+ .clinical-pro .user-menu > summary > svg:last-child { display: none; }
+ .clinical-pro .user-avatar { width: 28px; height: 28px; }
+ .clinical-pro .topbar-left, .clinical-pro .topbar-right { gap: 4px; }
+ .clinical-pro .environment-badge { font-size: 0; }
+ .clinical-pro .environment-badge::after { content: 'DEV'; font-size: 10px; }
+ .clinical-pro .environment-badge[data-env=PRODUCTION]::after { content: 'PROD'; }
+ .clinical-pro .notification-bell { min-width: 0; gap: 4px; padding-inline: 6px; }
+ .clinical-pro .notification-bell-label { display: none; }
+ .clinical-pro .search-basic { grid-template-columns: minmax(0,1fr); }
+ .clinical-pro .search-basic label:nth-child(4) { grid-column: auto; }
+ .clinical-pro .advanced-grid { grid-template-columns: minmax(0,1fr); }
+ .clinical-pro .repair-table th[data-column=index] { left: auto; z-index: 2; }
+ .clinical-pro .repair-table td[data-column=index] { position: static; }
+ .clinical-pro .repair-table :is(th,td)[data-column=repair_no] { left: 0; }
+ .clinical-pro .heading .actions { grid-template-columns: 1fr; }
+ .clinical-pro .repair-summary .kpi-label { white-space: normal; overflow-wrap: anywhere; }
+}

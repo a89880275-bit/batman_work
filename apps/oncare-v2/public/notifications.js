@@ -14,7 +14,7 @@ export function mountNotifications(h,slot){if(!['ADMIN','TECHNICIAN'].includes(h
 }
 function request(s,path,method='GET',body,signal){return s.h.api('/notifications'+path,method,body,true,{signal});}
 function controls(s){if(s.stopped)return;const {node:n,button:b}=s.h;const menuOpen=Boolean(s.root.querySelector('.notification-menu')?.open);
- const bell=b('',()=>center(s),'notification-bell');bell.append(icon('bell'),n('span',{},'알림 '+(s.count??'—')));bell.setAttribute('aria-label','알림 '+(s.count??'—'));bell.title='알림센터 열기';
+ const bell=b('',()=>center(s),'notification-bell');bell.append(icon('bell'),n('span',{},n('span',{class:'notification-bell-label'},'알림 '),s.count??'—'));bell.setAttribute('aria-label','알림 '+(s.count??'—'));bell.title='알림센터 열기';
  const connection=n('span',{class:'connection connection-compact '+(s.failures?'offline':''),'data-notification-connection':'',title:s.status+' · 마지막 정상 조회 '+fmt(s.lastOk)},s.status);
  const menuAction=(label,fn)=>b(label,()=>{const current=s.root.querySelector('.notification-menu');if(current)current.open=false;return fn();});
  const more=n('details',{class:'notification-menu'},n('summary',{'aria-label':'알림 메뉴'},icon('settings')),n('div',{class:'notification-menu-body'},menuAction('알림 새로고침',()=>refresh(s)),menuAction('알림 설정',()=>preferences(s)),menuAction(s.audio?.state==='running'?'알림음 활성화됨':'알림음 활성화',()=>activateSound(s,true))));
