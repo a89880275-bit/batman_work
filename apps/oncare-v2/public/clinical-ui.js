@@ -27,3 +27,9 @@ export function setupGrid({table,container,tools,n,b,id,headers}){
   const th=table.tHead.rows[0].cells[i+1],resize=n('span',{class:'column-resize',role:'separator',tabindex:0,'aria-label':title+' 열 너비','aria-orientation':'vertical'});let start,x;const set=w=>{w=Math.max(72,Math.min(600,w));config[key]={...config[key],width:w};for(const row of table.rows){row.cells[i+1].style.width=w+'px';row.cells[i+1].style.minWidth=w+'px';row.cells[i+1].style.maxWidth=w+'px';}};resize.addEventListener('pointerdown',e=>{e.preventDefault();start=th.getBoundingClientRect().width;x=e.clientX;resize.setPointerCapture(e.pointerId);});resize.addEventListener('pointermove',e=>{if(resize.hasPointerCapture(e.pointerId))set(start+e.clientX-x);});resize.addEventListener('pointerup',e=>{if(resize.hasPointerCapture(e.pointerId)){resize.releasePointerCapture(e.pointerId);saveUiPrefs({columns:{...uiPrefs().columns,[id]:config}});}});resize.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();set(th.getBoundingClientRect().width+(e.key==='ArrowRight'?16:-16));saveUiPrefs({columns:{...uiPrefs().columns,[id]:config}});}});th.append(resize);
  });options.append(b('열 설정 초기화',()=>{for(const key of Object.keys(config))delete config[key];saveUiPrefs({columns:{...uiPrefs().columns,[id]:config}});for(const row of table.rows)for(const c of row.cells){c.style.width='';c.style.minWidth='';c.style.maxWidth='';}options.querySelectorAll('input').forEach(i=>i.checked=true);apply();}));tools.append(densityButton,picker);apply();
 }
+
+export function repairSource(row){
+ const channels={EMR_CONTEXT:'EMR 연계',DIRECT_WEB:'웹 직접 접속',MOBILE_WEB:'모바일 접속'};
+ const sources={PHONE:'전화접수',DIRECT:'전산팀 직접등록',WEB:'웹'};
+ return channels[row.help_entry_channel]||sources[row.request_source]||'—';
+}

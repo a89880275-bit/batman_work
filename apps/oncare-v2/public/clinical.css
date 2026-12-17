@@ -97,3 +97,29 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
 @media(max-width:1024px){.clinical-shell,.clinical-shell.sidebar-collapsed{--sidebar-width:0px}.clinical-shell .sidebar{width:220px;transform:translateX(-100%);transition:none}.clinical-shell.mobile-nav-open .sidebar{transform:none}.clinical-shell.mobile-nav-open .sidebar-backdrop{display:block!important;position:fixed;inset:0;border:0;border-radius:0;background:#15334B55;z-index:29}.clinical-shell .mobile-menu-close{display:flex!important;position:absolute;right:6px;top:4px;background:var(--cw-surface)}.clinical-shell .sidebar .brand{display:flex;padding:10px 8px}.clinical-shell .sidebar .brand img{width:80px}.clinical-shell .sidebar .wordmark{font-size:23px;margin:0}.clinical-shell .sidebar .wordmark sup{font-size:13px}.clinical-shell .nav-group>summary{justify-content:flex-start}.clinical-shell .nav-group-label,.clinical-shell .nav-label{display:block}.clinical-shell .nav-group>summary>svg:last-child{display:block}.clinical-shell .nav-group>button{justify-content:flex-start}.clinical-shell .sidebar-foot{display:grid}}
 @media(max-width:700px){.clinical-shell .topbar{padding:0 12px;gap:5px}.topbar-left,.topbar-right{gap:7px}.breadcrumb small,.environment-badge,.user-identity,.notification-menu>summary,.connection-compact{display:none}.clinical-shell .notification-controls{gap:3px}.clinical-shell .content{padding:16px 12px}.clinical-shell h1{font-size:22px}.clinical-shell .heading .actions{display:grid;grid-template-columns:1fr;width:100%}.clinical-shell .heading .actions button{min-height:44px}.clinical-shell .repair-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.clinical-shell .repair-summary button:last-child{grid-column:1/-1;min-height:62px;flex-direction:row;align-items:center;justify-content:space-between}.kpi-value{font-size:28px}.summary-strip{flex-wrap:wrap;gap:5px 12px}.clinical-shell .repair-search{padding:12px}.search-basic{grid-template-columns:1fr 1fr}.search-basic label:nth-child(4){grid-column:1/-1}.search-basic>button{min-height:44px}.advanced-grid{grid-template-columns:1fr 1fr}.clinical-shell .list-tools{padding:10px 12px;flex-wrap:wrap;gap:6px}.list-tools>strong{flex-basis:100%}.clinical-shell .list-tools>button{min-height:36px}.clinical-shell .repair-table{max-height:480px}.clinical-shell .pagination{padding:10px 12px}.worklog-layout.detail-open .worklog-detail{inset:60px 0 0;width:100%;max-height:calc(100dvh - 60px);border-radius:0;z-index:26}.detail-actions button{min-height:44px}.clinical-shell input,.clinical-shell select{min-height:44px}.column-options{right:0;width:230px}.user-menu-body{right:-4px}.notification-controls [data-notification-notice]{right:10px;max-width:calc(100vw - 20px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* UI-3 repair forms and notification center */
+.repair-entry-form { display: grid; gap: 14px; min-width: 0; }
+.repair-form-section { border: 1px solid var(--cw-line); border-radius: 6px; padding: 14px; }
+.repair-form-section h3 { margin: 0; color: var(--cw-ink); }
+.repair-entry-form > details { margin: 0; padding: 10px 14px; border: 1px solid var(--cw-line); border-radius: 6px; }
+.repair-entry-form .dialog-actions { bottom: 0; }
+.repair-entry-form > .notice { margin: 0; padding: 0; }
+#editor:has(.repair-entry-form) { max-width: 780px; }
+.repair-action-form > .notice { margin: 0; }
+.notification-center { display: grid; gap: 12px; min-width: 0; }
+.notification-center .notification-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; margin: 0; }
+.notification-center-toolbar, .notification-entry-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.notification-center-toolbar { padding-block: 8px; border-block: 1px solid var(--cw-line); }
+.notification-list { display: grid; gap: 8px; }
+.notification-center .notification-entry { margin: 0; padding: 12px; border: 1px solid var(--cw-line); border-inline-start: 3px solid var(--cw-line); border-radius: 6px; overflow-wrap: anywhere; }
+.notification-center .is-unread { border-inline-start-color: var(--cw-primary); background: var(--cw-stripe); }
+.notification-entry p { margin-block: 6px; }
+.notification-entry small { display: block; margin-block-end: 8px; }
+.notification-read-state { border-radius: 4px; padding: 2px 6px; font-size: 12px; background: var(--cw-head); color: var(--cw-text); }
+.notification-read-state.unread { background: var(--cw-selection); color: var(--cw-primary-hover); }
+@media (max-width: 540px) {
+ .repair-form-section, .notification-center .notification-filters { grid-template-columns: minmax(0, 1fr); }
+ .repair-entry-form .dialog-actions { flex-wrap: wrap; }
+ .notification-center button, .repair-entry-form .dialog-actions button { min-height: 44px; }
+}

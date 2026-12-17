@@ -69,9 +69,71 @@ async function preferences(s){const {node:n,button:b}=s.h;try{const p=await load
  for(const[key,label,min,max]of[['popup_max_visible','최대 팝업 표시 개수 (1~3개)',1,3],['popup_auto_close_seconds','팝업 자동 닫힘 시간 (초)',1,120]]){const input=n('input',{type:'number',name:key,min,max,step:1,value:p[key]??(key==='popup_max_visible'?3:10),required:true,'aria-label':label});form.append(n('label',{},label,input));}
  const volume=n('input',{type:'range',name:'sound_volume',min:0,max:100,value:p.sound_volume,'aria-label':'알림음 음량'});volume.addEventListener('input',()=>s.previewVolume=Number(volume.value));form.append(n('label',{},'알림음 음량',volume),n('p',{},`브라우저 권한: ${'Notification'in window?Notification.permission:'지원하지 않음'} · 소리: ${s.audio?.state||'활성화 필요'}`),n('div',{class:'actions'},b('알림음 활성화',()=>activateSound(s,true)),b('알림음 테스트',async()=>{if(await activateSound(s,false))sound(s,true);}),b('브라우저 알림 권한 요청',async()=>{if(!('Notification'in window)){err.replaceChildren(n('p',{class:'error'},'시스템 알림을 지원하지 않습니다.'));return;}const permission=await Notification.requestPermission();form.elements.browser_notification_enabled.checked=permission==='granted';err.replaceChildren(n('p',{class:permission==='granted'?'success':'notice'},'브라우저 권한: '+permission+' · 거부되어도 웹 알림은 유지됩니다.'));}),b('시스템 알림 테스트',()=>{if(!systemNotification(s,{},true))err.replaceChildren(n('p',{class:'notice'},'권한 허용·보안 컨텍스트·운영체제 방해금지 설정을 확인하세요.'));})),n('p',{class:'notice'},'브라우저를 완전히 닫으면 알림이 동작하지 않습니다. 백그라운드 탭·운영체제 방해금지 정책으로 지연되거나 표시되지 않을 수 있습니다. 테스트 버튼은 선택 시 소리를 한 번 재생합니다.'),err,n('button',{type:'submit',class:'primary'},'알림 설정 저장'));
  form.addEventListener('submit',async e=>{e.preventDefault();const save=form.querySelector('[type=submit]');save.disabled=true;try{await savePrefs(s,{popup_enabled:form.elements.popup_enabled.checked,sound_enabled:form.elements.sound_enabled.checked,browser_notification_enabled:form.elements.browser_notification_enabled.checked,sound_volume:Number(volume.value),popup_max_visible:Number(form.elements.popup_max_visible.value),popup_auto_close_seconds:Number(form.elements.popup_auto_close_seconds.value)});err.replaceChildren(n('p',{class:'success',role:'status'},'알림 설정을 저장했습니다.'));}catch(e){err.replaceChildren(n('p',{class:'error'},e.message));}finally{save.disabled=false;}});modal(s,'사용자 알림 설정',form);}catch(e){notice(s,e.message);}}
-async function center(s,filter='',type='',page=1){const {node:n,button:b,field:f}=s.h,body=n('div');modal(s,'알림센터',body);try{const result=await request(s,'?'+new URLSearchParams({filter,type,page}));s.count=result.unread_count;s.overflowEvents.clear();s.overflowUnlisted=0;overflowSummary(s);controls(s);const form=n('form',{class:'toolbar'},f('알림 구분','filter',filter,{select:[['','전체 알림'],['unread','미확인'],['hidden','숨긴 알림']]}),f('알림 유형','type',type,{select:[['','전체 유형'],...Object.entries(titles)]}),n('button',{type:'submit'},'조회'));form.addEventListener('submit',e=>{e.preventDefault();center(s,form.elements.filter.value,form.elements.type.value);});body.append(form,n('div',{class:'actions'},b('전체 읽음 처리',async()=>{await request(s,'/read-all','POST',{up_to_event_id:result.high_watermark});if(s.dialog.open)center(s,filter,type,page);refresh(s);}),b('새로고침',()=>center(s,filter,type,page))));
- for(const r of result.rows)body.append(n('article',{class:'notification-entry'},n('strong',{},r.title+(r.is_test?' · 개발 테스트':'')),n('p',{},`${r.repair_no} · ${r.department_name} · ${r.equipment_name}`),n('small',{},`${fmt(r.created_at)} · ${r.read_at?'읽음':'미확인'} · 업무 ${r.status}${r.resolved_at?' · 대응 종료':''}`),n('div',{class:'actions'},b('업무 상세',async()=>{s.dialog.close();if(await s.h.openRepair(r.repair_id)){await request(s,'/'+r.recipient_id+'/read','POST',{});refresh(s);}}),b('읽음',async()=>{await request(s,'/'+r.recipient_id+'/read','POST',{});if(s.dialog.open)center(s,filter,type,page);refresh(s);}),b('숨기기',async()=>{await request(s,'/'+r.recipient_id+'/dismiss','POST',{});if(s.dialog.open)center(s,filter,type,page);refresh(s);}))));
- if(!result.rows.length)body.append(n('p',{class:'empty'},'조회된 알림이 없습니다.'));body.append(n('div',{class:'pagination'},n('span',{},`총 ${result.total}건 · ${page}페이지`),b('이전',()=>center(s,filter,type,page-1),'',page<=1),b('다음',()=>center(s,filter,type,page+1),'',page*30>=result.total)));}catch(e){body.replaceChildren(n('div',{class:'error'},e.message));}}
+async function center(s,filter='',type='',page=1){
+ const {node:n,button:b,field:f}=s.h;
+ const body=n('div',{class:'notification-center'},n('p',{class:'loading',role:'status'},'알림 조회 중…'));
+ modal(s,'알림센터',body);
+ try{
+  const result=await request(s,'?'+new URLSearchParams({filter,type,page}));
+  if(!body.isConnected||!s.dialog.open)return;
+  s.count=result.unread_count;
+  s.overflowEvents.clear();s.overflowUnlisted=0;overflowSummary(s);controls(s);
+  const form=n('form',{class:'toolbar notification-filters'},
+   f('알림 구분','filter',filter,{select:[['','전체 알림'],['unread','미확인'],['hidden','숨긴 알림']]}),
+   f('알림 유형','type',type,{select:[['','전체 유형'],...Object.entries(titles)]}),
+   n('button',{type:'submit'},'조회'));
+  form.addEventListener('submit',event=>{event.preventDefault();center(s,form.elements.filter.value,form.elements.type.value);});
+  const error=n('div',{role:'alert',hidden:true,class:'error'});
+  const actions=[];
+  let busy=false;
+  function action(label,work){
+   const button=b(label,async()=>{
+    if(busy)return;
+    busy=true;actions.forEach(item=>item.disabled=true);error.hidden=true;
+    try{await work();}
+    catch(e){error.textContent=e.message;error.hidden=false;}
+    finally{busy=false;actions.forEach(item=>item.disabled=false);}
+   });
+   actions.push(button);
+   return button;
+  }
+  const reload=()=>center(s,filter,type,page);
+  const update=async(path,payload)=>{
+   await request(s,path,'POST',payload);
+   if(body.isConnected&&s.dialog.open)reload();
+   refresh(s);
+  };
+  const toolbar=n('div',{class:'notification-center-toolbar'},n('strong',{},'미확인 '+result.unread_count+'건'),
+   n('div',{class:'actions'},action('전체 읽음 처리',()=>update('/read-all',{up_to_event_id:result.high_watermark})),b('새로고침',reload)));
+  const entries=n('div',{class:'notification-list'});
+  for(const row of result.rows){
+   const stateLabel=row.read_at?'읽음':'미확인';
+   const heading=n('div',{class:'notification-entry-heading'},
+    n('strong',{},row.title+(row.is_test?' · 개발 테스트':'')),
+    n('span',{class:'notification-read-state'+(row.read_at?'':' unread')},stateLabel));
+   const open=action('업무 상세',async()=>{
+    s.dialog.close();
+    try{
+     if(await s.h.openRepair(row.repair_id)){
+      await request(s,'/'+row.recipient_id+'/read','POST',{});
+      refresh(s);
+     }
+    }catch(e){notice(s,e.message);}
+   });
+   entries.append(n('article',{class:'notification-entry'+(row.read_at?'':' is-unread')},
+    heading,n('p',{},[row.repair_no,row.department_name,row.equipment_name].filter(Boolean).join(' · ')),
+    n('small',{},fmt(row.created_at)+' · '+stateLabel+' · 업무 '+row.status+(row.resolved_at?' · 대응 종료':'')),
+    n('div',{class:'actions'},open,action('읽음',()=>update('/'+row.recipient_id+'/read',{})),action('숨기기',()=>update('/'+row.recipient_id+'/dismiss',{})))));
+  }
+  if(!result.rows.length)entries.append(n('p',{class:'empty'},'조회된 알림이 없습니다.'));
+  body.replaceChildren(form,toolbar,error,entries,n('div',{class:'pagination'},
+   n('span',{},'총 '+result.total+'건 · '+page+'페이지'),
+   b('이전',()=>center(s,filter,type,page-1),'',page<=1),
+   b('다음',()=>center(s,filter,type,page+1),'',page*30>=result.total)));
+ }catch(e){
+  if(body.isConnected)body.replaceChildren(n('div',{class:'error',role:'alert'},e.message),b('다시 조회',()=>center(s,filter,type,page)));
+ }
+}
 export async function renderNotificationAdmin(content,h){const {node:n,button:b,field:f,api}=h;content.replaceChildren(n('h1',{},'알림 운영설정'));try{const s=await api('/admin/notification-settings'),form=n('form',{class:'form-stack'}),err=n('div',{'aria-live':'polite'});
  for(const [key,label]of [['new_request_enabled','신규·재알림 표시 사용'],['reminder_enabled','미접수 재알림 생성 사용']]){const input=n('input',{type:'checkbox',name:key});input.checked=s[key];form.append(n('label',{class:'check'},input,label));}
  for(const [key,label,min,max]of [['poll_seconds','자동 조회 주기 (초)',5,300],['first_reminder_minutes','최초 재알림 (분)',1,1440],['repeat_reminder_minutes','이후 재알림 간격 (분)',1,1440],['max_reminders','업무당 최대 재알림',0,10],['retention_days','알림 조회 보관기간 (일)',7,3650]]){const field=f(label,key,s[key],{type:'number',required:true});field.querySelector('input').min=min;field.querySelector('input').max=max;form.append(field);}

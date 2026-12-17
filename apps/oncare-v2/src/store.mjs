@@ -10,7 +10,7 @@ export const registries = Object.freeze({
   'symptom-templates': { table: 'symptom_templates', label: '장애 증상 문구', type: 'template' },
   'resolution-templates': { table: 'resolution_templates', label: '처리 문구', type: 'template' }
 });
-const snapshotKeys = ['external_view_allowed','external_login_user_id','id','login_id','display_name','user_type','department_id','active','must_change_password',
+const snapshotKeys = ['external_help_allowed','external_view_allowed','external_login_user_id','id','login_id','display_name','user_type','department_id','active','must_change_password',
     'version','code','name','category','sort_order','notes','icon_id','equipment_type_id','body','key','value','locked','portal_visible','operation_kind'];
 export function snapshot(row) { return row ? Object.fromEntries(snapshotKeys.filter(k => Object.hasOwn(row,k)).map(k => [k,row[k]])) : null; }
 export async function audit(tx, actor, action, targetType, targetId, before, after, result = 'SUCCESS', correlationId = randomUUID()) {
@@ -33,7 +33,7 @@ function recordInput(kind, body) {
   const allowed = ['code','name','sort_order','active','notes','expected_version'];
   if(kind==='progress-codes')allowed.push('portal_visible');
   if(kind==='work-types')allowed.push('operation_kind');
-  if (spec.type === 'department') allowed.push('category');
+  if (spec.type === 'department') allowed.push('category','external_help_allowed');
   if (spec.type === 'equipment') allowed.push('icon_id');
   if (spec.type === 'template') allowed.push('body','equipment_type_id');
   v.fields(body,allowed);
@@ -42,6 +42,7 @@ function recordInput(kind, body) {
   if(kind==='progress-codes')values.portal_visible=v.bool(body.portal_visible??false);
   if(kind==='work-types'&&body.operation_kind!==undefined)values.operation_kind=v.enumValue(body.operation_kind,operationKinds);
   if (spec.type === 'department') values.category = v.enumValue(body.category,v.DEPARTMENT_KINDS);
+  if (spec.type === 'department' && Object.hasOwn(body,'external_help_allowed')) values.external_help_allowed=v.bool(body.external_help_allowed);
   if (spec.type === 'equipment') values.icon_id = v.enumValue(body.icon_id || 'device',
     ['pc','monitor','printer','label','barcode','laptop','tablet','network','keyboard','mouse','device']);
   if (spec.type === 'template') { values.body = v.text(body.body,1000,{required:true}); values.equipment_type_id = body.equipment_type_id ? v.uuid(body.equipment_type_id) : null; }

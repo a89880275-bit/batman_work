@@ -1,4 +1,4 @@
-import {networkList} from './help-network.mjs';
+
 import { invalid } from './errors.mjs';
 export function loadConfig(env = process.env) {
   const appEnv = env.APP_ENV || 'LOCAL';
@@ -20,8 +20,8 @@ export function loadConfig(env = process.env) {
   const idleSeconds = integer('SESSION_TIMEOUT', 1800, 60, 86400);
   const absoluteSeconds = integer('SESSION_ABSOLUTE_TIMEOUT', 28800, 60, 604800);
   if (idleSeconds > absoluteSeconds) throw invalid('유휴 만료는 절대 만료보다 길 수 없습니다.');
-  networkList(env.HELP_ALLOWED_NETWORKS || '');
-  return Object.freeze({helpEnabled:env.HELP_ANONYMOUS_ENABLED==='true',helpAllowedNetworks:env.HELP_ALLOWED_NETWORKS||'',helpPcMetadata:env.HELP_PC_METADATA_ENABLED==='true', appEnv, origin: base.origin, secure: base.protocol === 'https:', secret,
+
+  return Object.freeze({helpEnabled:env.HELP_ANONYMOUS_ENABLED==='true',helpPcMetadata:env.HELP_PC_METADATA_ENABLED==='true', appEnv, origin: base.origin, secure: base.protocol === 'https:', secret,
     externalDeptDirectoryEnabled: env.EXTERNAL_DEPT_DIRECTORY_ENABLED === 'true',
     databaseUrl: env.DATABASE_URL || '', idleSeconds, absoluteSeconds,
     maxFailures: integer('AUTH_MAX_FAILURES', 5, 2, 30), lockSeconds: integer('AUTH_LOCK_SECONDS', 900, 60, 86400),
