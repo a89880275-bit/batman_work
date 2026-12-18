@@ -56,7 +56,7 @@ function renderLogin(error=''){stopNotifications();
   const errorNode=node('div',{'aria-live':'polite'}),form=node('form',{class:'login-form form-stack'});
   form.append(node('h2',{},location.pathname.includes('/manager')?'전산팀 · 관리자 로그인':location.pathname.includes('/help')?'부서 조회 전용 로그인':'로그인'),field('로그인 아이디','login_id','',{required:true,max:64}),field('비밀번호','password','',{required:true,type:'password',min:1,autocomplete:'current-password'}),errorNode,node('button',{type:'submit',class:'primary'},'로그인'),node('p',{class:'notice'},'부서 공용 계정 또는 수리팀·관리자 개인 계정으로 로그인하세요. 실제 비밀번호는 채팅에 보내지 마세요.'));
   if(location.pathname.includes('/help'))renderDepartmentLogin(form,{node,field,api,initialError:error,onLogin:async result=>{state.csrf=result.csrf_token;await me();state.message=null;await render();}});
-  else form.addEventListener('submit',event=>{event.preventDefault();submit(form,async()=>{const result=await api('/auth/login','POST',formData(form));state.csrf=result.csrf_token;await me();state.message=null;await render();},errorNode);});
+  else form.addEventListener('submit',event=>{event.preventDefault();submit(form,async()=>{const result=await api('/auth/login','POST',formData(form));state.csrf=result.csrf_token;state.notificationLogin=true;await me();state.message=null;await render();},errorNode);});
   root.replaceChildren(node('div',{class:'environment'},'OnCare 2.0 · 7단계 재고·거래·입고관리 · 기존 시연 앱과 분리'),node('main',{class:'login-page'},node('section',{class:'login-intro'},brand(),node('h1',{},'일산차병원',node('br'),'전산장비 통합관리'),node('p',{class:'muted'},'공통 계정과 기준정보를 서버에서 관리합니다.'),node('p',{class:'notice'},'현장 웹 수리 신청과 수리팀 업무일지를 사용할 수 있습니다. 장비 업무관리와 웹 알림을 사용할 수 있습니다.')),form));
   if(error)errorNode.append(node('div',{class:'error',role:'alert'},error));
 }
@@ -86,7 +86,8 @@ async function render(){
   const currentGroup=groups.find(g=>g.items.some(i=>i.key===state.section))||groups[0],title=currentGroup.items.find(i=>i.key===state.section)?.label||'전체 업무일지';
   const shell=createWorkspace({n:node,b:button,brand,groups,selected:state.section,title,area:currentGroup.label,user:state.user,role:roles[state.user.user_type],env:state.env,onLogout:logout,onSelect:key=>{state.section=key;state.page=1;state.query='';state.message=null;location.hash=key;render();},userActions:[button('사용자 정보',()=>openDialog('사용자 정보',node('p',{},state.user.display_name+' · '+roles[state.user.user_type]))),button('비밀번호 변경',()=>openDialog('비밀번호 변경',passwordForm())),button('알림 설정',()=>openNotificationPreferences()),button('알림음 설정',()=>activateNotificationSound()),button('로그아웃',logout)]});
   const content=shell.content;content.append(messageBox());root.replaceChildren(shell.shell);
-  mountNotifications({node,button,field,api,user:state.user,openRepair:async id=>{if(dialog.open){message('입력 중인 업무를 유지했습니다. 현재 창을 정리한 뒤 알림센터에서 업무를 열어 주세요.');return false;}state.section='repairs';location.hash=state.section;await render();await openRepairDetail(id);return true;}},shell.alertSlot);
+  mountNotifications({node,button,field,api,user:state.user,fromSession:state.notificationLogin,openRepair:async id=>{if(dialog.open){message('입력 중인 업무를 유지했습니다. 현재 창을 정리한 뒤 알림센터에서 업무를 열어 주세요.');return false;}state.section='repairs';location.hash=state.section;await render();await openRepairDetail(id);return true;}},shell.alertSlot);
+  state.notificationLogin=false;
   if(state.section.startsWith('emr-'))return renderEmrAdmin(content,state.section.slice(4),{node,button,field,api,user:state.user,dialog,message});
   if(state.section==='weekly-work')return renderWeeklyReport(content,{node,button,field,api});
   if(state.section==='inventory')return renderInventory(content,{node,button,field,api,user:state.user,dialog,message});

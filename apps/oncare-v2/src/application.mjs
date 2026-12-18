@@ -136,7 +136,7 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       if(route==='/api/v1/notifications'||route.startsWith('/api/v1/notifications/')){
         notifications.staff(actor);const p=route.slice('/api/v1/notifications'.length),method=request.method;
         if(method==='GET'&&p==='')return respond(await notifications.list(db,actor,url));
-        if(method==='GET'&&p==='/unread-count')return respond({unread_count:await notifications.unreadCount(db,actor)});
+        if(method==='GET'&&p==='/unread-count')return respond(await notifications.unreadCounts(db,actor));
         if(method==='GET'&&p==='/poll')return respond(await notifications.poll(db,actor,url));
         if(method==='POST'&&p==='/lease-release')return respond(await notifications.releaseLease(db,actor,body));
         if(p==='/preferences'){if(method==='GET')return respond(await notifications.preferences(db,actor));if(method==='PATCH')return respond(await notifications.savePreferences(db,actor,body));}
