@@ -1,5 +1,5 @@
 import { invalid } from './errors.mjs';
-export const ROLES = ['DEPARTMENT', 'TECHNICIAN', 'ADMIN'];
+export const ROLES = ['DEPARTMENT', 'TECHNICIAN', 'ADMIN', 'MANAGER_VIEWER'];
 export const DEPARTMENT_KINDS = ['WARD', 'OUTPATIENT', 'CLINICAL_SUPPORT', 'ADMINISTRATION', 'OTHER'];
 export function text(value, max, { required = false } = {}) {
   if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)) throw invalid();

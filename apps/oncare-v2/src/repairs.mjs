@@ -8,6 +8,7 @@ export const statuses=['REQUESTED','ACCEPTED','IN_PROGRESS','COMPLETED','CANCELL
 const pending=['REQUESTED','ACCEPTED','IN_PROGRESS'];
 const editable=['request_source','department_id','requester_name','work_type_id','equipment_type_id','equipment_asset_id','equipment_location','manufacturer','model_name','asset_no','symptom','resolution','public_resolution','detail_status_id','cost_type','requested_at','remarks'];
 const textLimits={requester_name:100,equipment_location:200,manufacturer:100,model_name:100,asset_no:100,symptom:3000,resolution:5000,public_resolution:2000,remarks:2000};
+export function managerRead(actor){assert(['ADMIN','TECHNICIAN','MANAGER_VIEWER'].includes(actor.user_type),denied());}
 export function staff(actor){assert(['ADMIN','TECHNICIAN'].includes(actor.user_type),denied());}
 function instant(value){assert(typeof value==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(value)&&Number.isFinite(Date.parse(value)),invalid('일시와 시간대를 확인해 주세요.'));return new Date(value).toISOString();}
 function past(value){const result=instant(value);assert(Date.parse(result)<=Date.now(),invalid('미래 일시는 입력할 수 없습니다.'));return result;}
@@ -21,9 +22,10 @@ function input(body,keys){v.fields(body,keys);const out={};for(const key of edit
  else if(key==='cost_type')out[key]=v.enumValue(body[key],['UNKNOWN','PAID','FREE']);
  else if(key==='requested_at')out[key]=past(body[key]);
 }return out;}
-export async function currentStaff(tx,actor){
+export async function currentStaff(tx,actor){return currentManager(tx,actor,false);}
+export async function currentManager(tx,actor,readOnly=true){
  const row=(await tx.query('SELECT active,user_type,credential_version,must_change_password FROM users WHERE id=$1 FOR SHARE',[actor.id])).rows[0];
- assert(row?.active&&['ADMIN','TECHNICIAN'].includes(row.user_type)&&!row.must_change_password&&row.credential_version===actor.credential_version,denied());
+ assert(row?.active&&row.user_type===actor.user_type&&(readOnly?['ADMIN','TECHNICIAN','MANAGER_VIEWER']:['ADMIN','TECHNICIAN']).includes(row.user_type)&&!row.must_change_password&&row.credential_version===actor.credential_version,denied());
  if(actor.session_hash)assert((await tx.query('SELECT 1 FROM auth_sessions WHERE token_hash=$1 AND revoked_at IS NULL AND expires_at>now()',[actor.session_hash])).rows[0],denied());
 }
 export async function references(tx,next,before={}){
@@ -31,7 +33,7 @@ export async function references(tx,next,before={}){
  for(const [key,table]of [['department_id','departments'],['work_type_id','work_types'],['equipment_type_id','equipment_types'],['detail_status_id','progress_codes'],['assigned_user_id','users'],['completed_by','users']]){
   if(!next[key])continue;const r=(await tx.query(`SELECT * FROM ${table} WHERE id=$1 FOR SHARE`,[next[key]])).rows[0];
   assert(r&&(r.active||before[key]===next[key]),invalid('사용 중인 부서·코드·담당자를 선택해 주세요.'));
-  if(table==='users')assert(['ADMIN','TECHNICIAN'].includes(r.user_type)&&(r.active||before[key]===next[key]),invalid('담당자는 활성 수리팀 또는 관리자여야 합니다.'));
+  if(table==='users'&&before[key]!==next[key])assert(['ADMIN','TECHNICIAN'].includes(r.user_type)&&r.active&&(key!=='assigned_user_id'||r.is_assignable),invalid('담당자는 활성 수리팀 또는 관리자여야 합니다.'));
  }
 }
 // 성공 결과와 본문 해시를 함께 저장합니다. 같은 키·다른 본문은 충돌이며 실패한 명령은 롤백됩니다.
@@ -104,13 +106,13 @@ export function filters(url){const s=url.searchParams,vals=[],where=[],add=(sql,
  const order=(s.get('urgent_first')==='true'?'r.urgent DESC, ':'')+(s.get('pending_first')==='true'?"CASE WHEN r.status IN ('REQUESTED','ACCEPTED','IN_PROGRESS') THEN 0 ELSE 1 END, ":'')+sortColumns[sort]+' '+direction+' NULLS LAST,r.id';
  return {where:where.length?' WHERE '+where.join(' AND '):'',vals,page,limit,order};
 }
-export async function listRepairs(db,actor,url,all=false){staff(actor);const f=filters(url);let from='repair_requests r';
+export async function listRepairs(db,actor,url,all=false){managerRead(actor);const f=filters(url);let from='repair_requests r';
  if(url.searchParams.get('as_of')){
   const day=dateOnly(url.searchParams.get('as_of'));f.vals.push(day);const n=f.vals.length;
   // 당시 시스템에 기록되어 있던 마지막 스냅샷을 사용합니다. 사후 등록을 과거에 존재했던 것으로 추측하지 않습니다.
   from=`(SELECT (jsonb_populate_record(NULL::repair_requests,h.snapshot)).* FROM (SELECT DISTINCT ON(repair_id) snapshot FROM repair_history WHERE changed_at < (($${n}::date+1)::timestamp AT TIME ZONE 'Asia/Seoul') ORDER BY repair_id,changed_at DESC,id DESC) h) r`;
  }
- return db.transaction(async tx=>{await currentStaff(tx,actor);
+ return db.transaction(async tx=>{await currentManager(tx,actor);
  const total=Number((await tx.query(`SELECT count(*) count FROM ${from}${joins}${f.where}`,f.vals)).rows[0].count);
  assert(!all||total<=10000,new AppError(422,'EXPORT_LIMIT','엑셀 출력은 10,000건까지입니다. 조회 범위를 줄여 주세요.'));
  const vals=[...f.vals];if(!all)vals.push(f.limit,(f.page-1)*f.limit);
@@ -122,12 +124,13 @@ export async function listRepairs(db,actor,url,all=false){staff(actor);const f=f
  }
  return {rows,total,page:f.page,limit:f.limit};});
 }
-export async function detailRepair(db,actor,id){staff(actor);v.uuid(id);const row=(await db.query(`SELECT ${columns} FROM repair_requests r${joins} WHERE r.id=$1`,[id])).rows[0];assert(row,notFound());return row;}
-export async function historyRepair(db,actor,id){staff(actor);v.uuid(id);await detailRepair(db,actor,id);return(await db.query(`SELECT h.*,u.display_name changed_name FROM repair_history h JOIN users u ON u.id=h.changed_by WHERE repair_id=$1 ORDER BY changed_at,id`,[id])).rows;}
-export async function repairReferences(db,actor){staff(actor);const users=(await db.query("SELECT id,display_name FROM users WHERE active AND user_type IN ('TECHNICIAN','ADMIN') ORDER BY display_name")).rows;
+export async function detailRepair(db,actor,id){managerRead(actor);v.uuid(id);const row=(await db.query(`SELECT ${columns} FROM repair_requests r${joins} WHERE r.id=$1`,[id])).rows[0];assert(row,notFound());return row;}
+export async function historyRepair(db,actor,id){managerRead(actor);v.uuid(id);await detailRepair(db,actor,id);return(await db.query(`SELECT h.*,u.display_name changed_name FROM repair_history h JOIN users u ON u.id=h.changed_by WHERE repair_id=$1 ORDER BY changed_at,id`,[id])).rows;}
+export async function repairReferences(db,actor){managerRead(actor);const users=(await db.query("SELECT id,display_name FROM users WHERE active AND is_assignable AND user_type IN ('TECHNICIAN','ADMIN') ORDER BY display_name")).rows;
  const recent=(await db.query('SELECT d.id,d.name,max(r.created_at) last_used FROM repair_requests r JOIN departments d ON d.id=r.department_id WHERE r.created_by=$1 AND d.active GROUP BY d.id,d.name ORDER BY last_used DESC LIMIT 5',[actor.id])).rows;
- return {users,recent_departments:recent};}
-export async function summaryRepairs(db,actor){staff(actor);return(await db.query(`WITH clock AS(SELECT (now() AT TIME ZONE 'Asia/Seoul')::date today), scope AS(SELECT r.*, (requested_at AT TIME ZONE 'Asia/Seoul')::date reqday,(completed_at AT TIME ZONE 'Asia/Seoul')::date endday FROM repair_requests r)
+ const completers=actor.user_type==='MANAGER_VIEWER'?[]:(await db.query("SELECT id,display_name FROM users WHERE active AND user_type IN ('ADMIN','TECHNICIAN') ORDER BY display_name")).rows;
+ return {users,completers,recent_departments:recent};}
+export async function summaryRepairs(db,actor){managerRead(actor);return(await db.query(`WITH clock AS(SELECT (now() AT TIME ZONE 'Asia/Seoul')::date today), scope AS(SELECT r.*, (requested_at AT TIME ZONE 'Asia/Seoul')::date reqday,(completed_at AT TIME ZONE 'Asia/Seoul')::date endday FROM repair_requests r)
  SELECT count(*) FILTER(WHERE status<>'CANCELLED' AND reqday=today)::int today_received,
  count(*) FILTER(WHERE status='COMPLETED' AND endday=today)::int today_completed,
  count(*) FILTER(WHERE status IN ('REQUESTED','ACCEPTED','IN_PROGRESS'))::int pending,

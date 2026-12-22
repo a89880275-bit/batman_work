@@ -111,13 +111,13 @@ export function createWorklogDetail({host,layout,ui,onAction,onOpen,onAsset}){
 
    const actions=n('div',{class:'detail-actions'});
    const act=(label,action,cls='')=>b(label,()=>onAction(repair,action),cls);
-   if(repair.status==='REQUESTED'&&repair.request_source==='WEB')actions.append(act('웹 신청 접수','accept','primary'));
-   if(['ACCEPTED','IN_PROGRESS'].includes(repair.status)){
+   if(ui.user.user_type!=='MANAGER_VIEWER'&&repair.status==='REQUESTED'&&repair.request_source==='WEB')actions.append(act('웹 신청 접수','accept','primary'));
+   if(ui.user.user_type!=='MANAGER_VIEWER'&&['ACCEPTED','IN_PROGRESS'].includes(repair.status)){
     actions.append(act('담당자 변경','assign'));
     if(repair.status==='ACCEPTED')actions.append(act('처리 시작','start'));
     actions.append(act('처리내용 저장','edit'),act('완료 처리','complete','primary'),act('취소','cancel','danger'));
    }
-   if(repair.status==='COMPLETED')actions.append(act('재처리','reopen'));
+   if(ui.user.user_type!=='MANAGER_VIEWER'&&repair.status==='COMPLETED')actions.append(act('재처리','reopen'));
    host.append(n('footer',{class:'detail-footer'},actions.childElementCount?actions:null,
     b('상세보기',()=>onOpen(repair.id))));
   }catch(error){

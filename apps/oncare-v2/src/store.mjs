@@ -10,7 +10,7 @@ export const registries = Object.freeze({
   'symptom-templates': { table: 'symptom_templates', label: '장애 증상 문구', type: 'template' },
   'resolution-templates': { table: 'resolution_templates', label: '처리 문구', type: 'template' }
 });
-const snapshotKeys = ['external_help_allowed','external_view_allowed','external_login_user_id','id','login_id','display_name','user_type','department_id','active','must_change_password',
+const snapshotKeys = ['is_assignable','receives_new_repair_alerts','external_help_allowed','external_view_allowed','external_login_user_id','id','login_id','display_name','user_type','department_id','active','must_change_password',
     'version','code','name','category','sort_order','notes','icon_id','equipment_type_id','body','key','value','locked','portal_visible','operation_kind'];
 export function snapshot(row) { return row ? Object.fromEntries(snapshotKeys.filter(k => Object.hasOwn(row,k)).map(k => [k,row[k]])) : null; }
 export async function audit(tx, actor, action, targetType, targetId, before, after, result = 'SUCCESS', correlationId = randomUUID()) {
@@ -98,7 +98,7 @@ export async function listRecords(db, actor, kind, params, admin = false) {
   const rows = (await db.query(`SELECT ${columns} FROM ${spec.table} WHERE ${where} ORDER BY sort_order,name,id LIMIT $${values.length-1} OFFSET $${values.length}`,values)).rows;
   return {rows,total,page:params.page,limit:params.limit};
 }
-const publicUserColumns = 'u.id,u.login_id,u.display_name,u.user_type,u.department_id,u.active,u.must_change_password,u.last_login_at,u.created_at,u.updated_at,u.version,d.name AS department_name';
+const publicUserColumns = 'u.id,u.login_id,u.display_name,u.user_type,u.department_id,u.active,u.is_assignable,u.receives_new_repair_alerts,u.must_change_password,u.last_login_at,u.created_at,u.updated_at,u.version,d.name AS department_name';
 export async function listUsers(db, actor, params) {
   assert(actor.user_type==='ADMIN',denied());
   const term=`%${params.q}%`;
@@ -107,7 +107,7 @@ export async function listUsers(db, actor, params) {
     total:Number((await db.query('SELECT count(*) AS count FROM users WHERE login_id ILIKE $1 OR display_name ILIKE $1',[term])).rows[0].count),page:params.page,limit:params.limit };
 }
 export async function saveUser(db, actor, id, body, hash, correlationId) {
-  v.fields(body,['login_id','display_name','user_type','department_id','active','password','expected_version']);
+  v.fields(body,['login_id','display_name','user_type','department_id','active','password','expected_version','is_assignable','receives_new_repair_alerts']);
   const role=v.enumValue(body.user_type,v.ROLES), department=body.department_id?v.uuid(body.department_id):null;
   assert(role!=='DEPARTMENT'||department,invalid('부서 계정은 소속 부서가 필요합니다.'));
   const name=v.text(body.display_name,100,{required:true}), active=v.bool(body.active);
@@ -118,6 +118,11 @@ export async function saveUser(db, actor, id, body, hash, correlationId) {
     await currentAdmin(tx,actor);
     let before;
     if (id) { v.uuid(id); before=(await tx.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[id])).rows[0]; assert(before,notFound()); assert(before.version===v.version(body.expected_version),conflict()); }
+    const canOperate=['ADMIN','TECHNICIAN'].includes(role);
+    const flags=['is_assignable','receives_new_repair_alerts'].map(key=>{
+      if(Object.hasOwn(body,key)){const enabled=v.bool(body[key]);assert(!enabled||canOperate,invalid('조회 전용 또는 부서 계정에는 담당자 및 실무 알림을 설정할 수 없습니다.'));return enabled;}
+      return canOperate&&(['ADMIN','TECHNICIAN'].includes(before?.user_type)?before[key]:true);
+    });
     if (department) {
       const dept=(await tx.query('SELECT id,active FROM departments WHERE id=$1 FOR SHARE',[department])).rows[0];
       assert(dept&&(dept.active||(!active&&before?.department_id===department)),invalid('사용 중인 부서를 선택해 주세요.'));
@@ -131,12 +136,12 @@ export async function saveUser(db, actor, id, body, hash, correlationId) {
     if (id) {
       assert(body.login_id===before.login_id,invalid('로그인 아이디는 변경할 수 없습니다.'));
       row=(await tx.query(`UPDATE users SET display_name=$1,user_type=$2,department_id=$3,active=$4,
-        credential_version=credential_version+1,updated_by=$5 WHERE id=$6 RETURNING *`,[name,role,department,active,actor.id,id])).rows[0];
+        credential_version=credential_version+1,updated_by=$5,is_assignable=$7,receives_new_repair_alerts=$8 WHERE id=$6 RETURNING *`,[name,role,department,active,actor.id,id,...flags])).rows[0];
       await tx.query('UPDATE user_roles SET role_code=$1 WHERE user_id=$2',[role,id]); await revokeUser(tx,id);
     } else {
       assert(hash,invalid());
-      row=(await tx.query(`INSERT INTO users(login_id,display_name,user_type,department_id,active,password_hash,created_by,updated_by)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$7) RETURNING *`,[login,name,role,department,active,hash,actor.id])).rows[0];
+      row=(await tx.query(`INSERT INTO users(login_id,display_name,user_type,department_id,active,password_hash,created_by,updated_by,is_assignable,receives_new_repair_alerts)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$7,$8,$9) RETURNING *`,[login,name,role,department,active,hash,actor.id,...flags])).rows[0];
       await tx.query('INSERT INTO user_roles(user_id,role_code) VALUES($1,$2)',[row.id,role]);
     }
     await audit(tx,actor,id?'UPDATE_USER':'CREATE_USER','users',row.id,before,row,'SUCCESS',correlationId);

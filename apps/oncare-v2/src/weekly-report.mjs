@@ -1,5 +1,5 @@
 import {assert,invalid} from './errors.mjs';
-import {staff,currentStaff} from './repairs.mjs';
+import {managerRead,currentManager} from './repairs.mjs';
 
 export const weeklyWorkCodes=Object.freeze([
   '01','02','03','04','05','06','07','08','09','99','COLLECT','LOAN','RETURN'
@@ -42,9 +42,9 @@ function emptyCounts() {
 }
 
 export async function weeklyReport(db,actor,query) {
-  staff(actor);
+  managerRead(actor);
   return db.transaction(async tx=>{
-    await currentStaff(tx,actor);
+    await currentManager(tx,actor);
     const {rows:[clock]}=await tx.query("SELECT now() AS observed_at,to_char(now() AT TIME ZONE 'Asia/Seoul','YYYY-MM-DD') AS today");
     const period=weeklyPeriod(clock.today,query);
     const {rows:cells}=await tx.query(`

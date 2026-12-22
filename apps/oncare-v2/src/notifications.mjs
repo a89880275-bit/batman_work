@@ -16,7 +16,7 @@ async function addEvent(tx,actor,row,type,key,round=null,targets=null,at=null){
  ON CONFLICT(deduplication_key) DO NOTHING RETURNING *`,[row.id,type,labels[type],'관련 업무의 최신 상태를 확인해 주세요.',row.urgent?'HIGH':'NORMAL',key,round,actor?.id||null,at])).rows[0];
  if(!e)return null;
  if(targets)await tx.query(`INSERT INTO notification_recipients(event_id,user_id) SELECT $1,u.id FROM users u WHERE u.active AND u.user_type IN ('TECHNICIAN','ADMIN') AND u.id=ANY($2::uuid[]) ON CONFLICT DO NOTHING`,[e.id,targets]);
- else await tx.query(`INSERT INTO notification_recipients(event_id,user_id) SELECT $1,u.id FROM users u CROSS JOIN notification_settings s WHERE s.singleton AND u.active AND u.user_type=ANY(s.recipient_roles) AND (cardinality(s.recipient_user_ids)=0 OR u.id=ANY(s.recipient_user_ids)) ON CONFLICT DO NOTHING`,[e.id]);
+ else await tx.query(`INSERT INTO notification_recipients(event_id,user_id) SELECT $1,u.id FROM users u CROSS JOIN notification_settings s WHERE s.singleton AND u.active AND ($2::text NOT IN ('NEW_WEB_REQUEST','UNACCEPTED_REMINDER') OR u.receives_new_repair_alerts) AND u.user_type=ANY(s.recipient_roles) AND (cardinality(s.recipient_user_ids)=0 OR u.id=ANY(s.recipient_user_ids)) ON CONFLICT DO NOTHING`,[e.id,type]);
  await audit(tx,actor,'NOTIFICATION_EVENT',type,String(e.id),null,{id:String(e.id)},'SUCCESS');return e;
 }
 // 기존 수리이력 저장 transaction 안에서만 호출합니다. 표시/소리 실패는 이 함수를 호출하지 않습니다.

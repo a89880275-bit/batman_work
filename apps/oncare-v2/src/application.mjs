@@ -69,7 +69,7 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       const actor=await authenticate(db,config,jar[config.cookieName],{touch:!passiveNotification});
       actor.emr_network_verified=actor.auth_method==='EMR_VERIFIED'&&Boolean(await emrTrust?.verifyNetwork?.(request,actor.emr_context));
       if(surface==='help')assert(actor.user_type==='DEPARTMENT',denied());
-      if(surface==='manager')assert(['ADMIN','TECHNICIAN'].includes(actor.user_type),denied());
+      if(surface==='manager')repairs.managerRead(actor);
       auditActor=actor;
       if(route==='/api/v1/auth/emr/departments'&&request.method==='GET'){assert(actor.auth_method==='EMR_VERIFIED',denied());return respond(await emr.allowedDepartments(db,actor));}
       if(route==='/api/v1/auth/emr/select-department'&&request.method==='POST'){const r=await emr.selectDepartment(db,config,emrTrust,request,actor,body,correlationId);attachSession(r.session);return respond({csrf_token:attachCsrf()});}
@@ -86,6 +86,12 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         return respond({user:result.user,csrf_token:attachCsrf()});
       }
       assert(!actor.must_change_password,new AppError(403,'PASSWORD_CHANGE_REQUIRED','먼저 비밀번호를 변경해 주세요.'));
+      if(actor.user_type==='MANAGER_VIEWER'){
+        // Only declared read surfaces are available. Existing personal account routes return above.
+        const readable=/^\/api\/v1\/(repairs|equipment|external-repairs|equipment-loans|vendors|purchases|purchase-items|inventory|reference)(\/|$)/.test(route)
+          || route==='/api/v1/reports/weekly-work';
+        assert(request.method==='GET'&&readable,denied());
+      }
       const externalAccount=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login\/account$/i);
       if(externalAccount&&request.method==='POST')return respond(await externalLogin.issueAccount(db,actor,externalAccount[1],body,correlationId),201);
       const externalDepartment=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login$/i);
@@ -94,9 +100,9 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         const report=await weeklyReport(db,actor,url.searchParams);
         return respond({...report,xlsxBase64:exportWeeklyReport(report).toString('base64')});
       }
-      if(route.startsWith('/api/v1/inventory/')){repairs.staff(actor);if(corsMethods.includes(request.method))auditTarget={type:'inventory',id:null};return await inventoryApi({db,actor,url,method:request.method,body,respond,headers});}
+      if(route.startsWith('/api/v1/inventory/')){(request.method==='GET'?repairs.managerRead:repairs.staff)(actor);if(corsMethods.includes(request.method))auditTarget={type:'inventory',id:null};return await inventoryApi({db,actor,url,method:request.method,body,respond,headers});}
       if(/^\/api\/v1\/(purchases|purchase-items|purchase-receipts|purchase-dispatches)(\/|$)/.test(route)){
-        repairs.staff(actor);const method=request.method,p=route.slice('/api/v1'.length);
+        (request.method==='GET'?repairs.managerRead:repairs.staff)(actor);const method=request.method,p=route.slice('/api/v1'.length);
         if(corsMethods.includes(method))auditTarget={type:'purchases',id:null};
         if(method==='GET'&&p==='/purchases/references')return respond(await purchases.refs(db,actor));
         if(method==='GET'&&p==='/purchases/mappings')return respond(await mappingHistory(db,actor,url));
@@ -114,7 +120,7 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         throw store.notFound();
       }
       if(/^\/api\/v1\/(equipment|vendors|external-repairs|equipment-loans)(\/|$)/.test(route)){
-        repairs.staff(actor);const method=request.method,p=route.slice('/api/v1'.length);
+        (request.method==='GET'?repairs.managerRead:repairs.staff)(actor);const method=request.method,p=route.slice('/api/v1'.length);
         if(corsMethods.includes(method))auditTarget={type:'equipment_management',id:null};
         if(method==='GET'&&p==='/equipment/duplicates')return respond(await equipment.duplicateAssets(db,actor,url));
         if(method==='GET'&&['/equipment','/equipment/installed'].includes(p))return respond(await equipment.listAssets(db,actor,url,p.endsWith('/installed')));
@@ -170,7 +176,7 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         return respond(await portal.manageGuide(db,actor,guideAdmin[1]||null,body,correlationId),request.method==='POST'?201:200);
       }
       if(route==='/api/v1/repairs'||route.startsWith('/api/v1/repairs/')){
-        repairs.staff(actor);
+        (request.method==='GET'?repairs.managerRead:repairs.staff)(actor);
         if(corsMethods.includes(request.method))auditTarget={type:'repair_requests',id:null};
         const action=route.match(/^\/api\/v1\/repairs\/([0-9a-f-]+)(?:\/(start|complete|cancel|reopen|assign|history|accept))?$/i);
         if(request.method==='GET'&&route==='/api/v1/repairs/pending-web'){
@@ -204,7 +210,7 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       if (reference&&method==='GET') return respond(await store.listRecords(db,actor,reference[1],params));
       if (route==='/api/v1/admin/users'&&method==='GET') return respond(await store.listUsers(db,actor,params));
       if (route==='/api/v1/admin/users'&&method==='POST') {
-        v.fields(body,['login_id','display_name','user_type','department_id','active','password']);
+        v.fields(body,['login_id','display_name','user_type','department_id','active','password','is_assignable','receives_new_repair_alerts']);
         return respond(await store.saveUser(db,actor,null,body,await hashPassword(v.password(body.password)),correlationId),201);
       }
       const user=route.match(/^\/api\/v1\/admin\/users\/([0-9a-f-]+)(?:\/(reset-password|revoke-sessions))?$/i);
