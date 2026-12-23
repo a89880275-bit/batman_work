@@ -1,0 +1,36 @@
+{
+  "site_id": "1c512bb4-c1f8-4678-8026-e2e82edc1f1d",
+  "deploy_id": "6b2b7ec6e626e83e6cb8ad71",
+  "source_commit": "4628364f29cdb8fed8e28ff10b434144ff6414c7",
+  "previous_deploy": "6b2b06a845b2a063d505f3fd",
+  "previous_source_commit": "f961abd41bbe08e3359a50e77de5c2fefd335821",
+  "origin": "https://ilsancha.site",
+  "production": true,
+  "created_at": "2026-12-23T07:57:03.536Z",
+  "existing_runtime_values_reused": true,
+  "published_deploy": "6b2b7ec6e626e83e6cb8ad71",
+  "state": "ready",
+  "published_at": "2026-12-23T07:57:02.826Z",
+  "statuses": {
+    "/": 200,
+    "/ichacare911/manager": 200,
+    "/ichacare911/help": 200,
+    "/api/v1/executive/overview": 401,
+    "/api/v1/repairs": 401,
+    "/api/v1/reports/weekly-work": 401,
+    "/api/v1/purchases": 401,
+    "/api/v1/inventory/balances": 401
+  },
+  "public_product_files_match": 7,
+  "representative_page_unchanged": true,
+  "site_environment_unchanged": true,
+  "session_secret_unchanged": true,
+  "actual_account_login": "user verification pending",
+  "localTests": {
+    "passed": 514,
+    "failed": 0,
+    "skipped": 0
+  },
+  "DBChanged": false,
+  "userAccountLogin": "pending user verification"
+}
