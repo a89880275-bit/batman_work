@@ -595,3 +595,102 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
 @media(max-width:290px){
  .clinical-pro .topbar .environment-badge{display:none}
 }
+
+/* Executive Insight */
+.executive{font-size:14px;background:#edf2f7;min-width:0}
+.executive h1{font-size:28px;letter-spacing:-.7px;margin:4px 0}
+.executive h2{font-size:16px;margin:0}
+.executive-title{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px;align-items:flex-start}
+.executive-title p{margin:4px 0 9px}
+.executive-title>div:last-child{text-align:right}
+.executive-wordmark{font-size:14px;letter-spacing:1px;color:#526b80}
+.executive-updated{font-size:14px;color:#526b80}
+.executive-period{display:flex;flex-wrap:wrap;gap:7px}
+.executive-period button[aria-pressed=true]{background:#15334b;color:#fff;border-color:#15334b}
+.executive-custom{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.executive-custom[hidden]{display:none}
+.executive-custom label{display:grid;gap:4px}
+.executive-basis,.executive-footnote{font-size:14px;color:#526b80;margin:14px 0}
+.executive-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:18px}
+.executive-kpi{padding:18px;background:#fff;border:1px solid #dce5ee;border-radius:10px;min-width:0}
+.executive-kpi h2{font-size:15px}
+.executive-kpi>strong{display:block;font-size:36px;line-height:1.25;letter-spacing:-1px;margin:13px 0;overflow-wrap:anywhere}
+.executive-kpi p{margin:0;font-size:14px;color:#526b80}
+.executive-kpi.success>strong{color:#16836b}
+.executive-kpi.warning>strong{color:#b45309}
+.executive-kpi.comparison>strong{color:#6d28d9}
+.executive-kpi.featured{background:#15334b;color:#fff;border-color:#15334b}
+.executive-kpi.featured p{color:#d9e6ef}
+.executive-section-heading{display:flex;gap:16px;align-items:baseline;justify-content:space-between;margin-top:26px;margin-bottom:12px}
+.executive-section-heading p{margin:0;color:#526b80;font-size:14px}
+.executive-attentions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.executive .executive-attentions button{padding:15px;text-align:left;background:#fff;border-radius:8px;white-space:normal;font-size:15px}
+.executive-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.executive-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.executive-card{border:1px solid #dce5ee;border-radius:10px;background:#fff;padding:20px;min-width:0;margin-top:16px}
+.executive-grid>.executive-card{margin-top:0}
+.executive-card-head{margin-bottom:16px}
+.executive-card-head p{font-size:14px;color:#526b80;margin:5px 0 0}
+.executive .executive-link{border:0;background:transparent;color:#17669d;padding:3px 0;text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.executive-track{display:block;background:#edf2f7;border-radius:4px;overflow:hidden;height:9px;min-width:0}
+.executive-track i{display:block;height:100%;background:#17669d;border-radius:4px}
+.executive-track i.completed{background:#16836b}
+.executive-trend,.executive-ranking{margin:0;padding:0;list-style:none}
+.executive-trend{display:grid;gap:12px;max-height:340px;overflow-y:auto;padding-right:8px}
+.executive-trend>li>span{display:block;color:#526b80;font-size:14px;margin-bottom:3px}
+.executive-trend-row{display:grid;grid-template-columns:74px minmax(0,1fr) 60px;align-items:center;gap:10px}
+.executive-trend-row>b{text-align:right}
+.executive-ranking>li{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(30px,1fr) auto;gap:12px;align-items:center;margin:12px 0}
+.executive-ranking strong{font-size:14px}
+.executive-table{min-width:0}
+.executive-table table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+.executive-table th{background:#f4f7fb;color:#526b80;text-align:left;font-size:14px}
+.executive-table td,.executive-table th{padding:11px 9px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere;vertical-align:top}
+.executive-table p{margin:3px 0;font-size:14px}
+.executive-overdue{display:block;color:#b91c1c}
+.executive-assets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.executive .executive-assets button{font-size:16px}
+.executive-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;margin:0}
+.executive-facts dt,.executive-facts dd{margin:0;overflow-wrap:anywhere}
+.executive-facts dd{text-align:right;font-weight:600}
+.executive-deferred{background:#f4f7fb;padding:12px;border-radius:7px;color:#526b80}
+@media(max-width:1350px){.executive-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.executive-grid.three{grid-template-columns:1fr 1fr}.executive-grid.three>.executive-card:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.executive-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-grid{grid-template-columns:1fr 1fr}.executive-section-heading{display:block}.executive-section-heading p{margin-top:7px}}
+@media(max-width:650px){
+ .executive-title{display:block}.executive-title>div:last-child{text-align:left}
+ .executive-title .actions{margin-top:8px}.executive h1{font-size:24px}
+ .executive-kpis{gap:10px}.executive-kpi{padding:14px}.executive-kpi>strong{font-size:32px}
+ .executive-kpi h2{font-size:15px}.executive-attentions{grid-template-columns:1fr 1fr;gap:8px}
+ .executive-grid,.executive-grid.three{grid-template-columns:1fr}.executive-grid.three>.executive-card:last-child{grid-column:auto}
+ .executive-card{padding:15px}.executive .executive-period button{white-space:normal}
+ .executive-table table{font-size:14px}.executive-table td,.executive-table th{padding:8px 3px}
+ .executive-ranking>li{gap:8px}.executive-table th:first-child,.executive-table td:first-child{width:28%}
+}
+@media print{
+ body:has(.executive) :is(.sidebar,.topbar,.sidebar-overlay){display:none!important}
+ body:has(.executive) :is(.clinical-shell,.workspace){display:block!important}
+ .executive .executive-period,.executive .executive-custom,.executive-title .actions{display:none!important}
+ .executive .executive-kpis{grid-template-columns:repeat(3,1fr)}
+ .executive .executive-card{break-inside:avoid}.executive-trend{max-height:none;overflow:visible}
+ .executive{padding:0!important}.executive .executive-link{text-decoration:none}
+}
+
+
+/* Executive readability overrides shared compact controls. */
+.clinical-shell .executive button,.clinical-shell .executive input,.clinical-shell .executive label{font-size:14px}
+.clinical-shell .executive .muted{font-size:14px}
+
+@media screen and (max-width:650px){
+ .executive .executive-table table,.executive .executive-table tbody,.executive .executive-table tr{display:block;width:100%}
+ .executive .executive-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .executive .executive-table tr{padding:10px 0;border-bottom:1px solid #dce5ef}
+ .executive .executive-table td,.executive .executive-table td:first-child{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;width:auto;border:0;padding:7px 3px;min-height:35px}
+ .executive .executive-table td::before{content:attr(data-label);font-weight:600;color:#526b80;font-size:14px}
+ .executive .executive-trend{max-height:none}
+}
+
+@media screen and (max-width:650px){
+ .clinical-pro .executive .executive-table tr,.clinical-pro .executive .executive-table td{height:auto!important}
+ .executive .executive-table td{align-items:start;line-height:1.6}
+ .executive .executive-table td>*{min-width:0}
+}

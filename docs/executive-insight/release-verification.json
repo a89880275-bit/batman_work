@@ -1,0 +1,30 @@
+{
+  "tests": 514,
+  "passed": 514,
+  "failed": 0,
+  "skipped": 0,
+  "artifact_files": 419,
+  "secret_matches": 0,
+  "readOnlyProductionSQLRoles": [
+    "ADMIN",
+    "MANAGER_VIEWER"
+  ],
+  "accountLoginVerification": "user will verify after deployment",
+  "sourceSHA256": {
+    "src/executive-insight.mjs": "8155088e33bd68b2a91f9818181c235b6f924786b227342a89d2b922fb2521a0",
+    "src/reporting-codes.mjs": "d37b7c61b059a081a23777986a9405952dd54e1104b52cbd9173314df56c4ffa",
+    "public/executive-insight.js": "aab37b73eeaae8438f3c0b5adc5397c6a1516640b27347b20ea98386e26a79c9",
+    "public/app.js": "60ab9cc5fc5ab4d0527dfbeb44e3738128cdbc8261d853ff10ef73697be4d332",
+    "public/clinical.css": "e5347790b659660a69eb8e442c498003afa871da44eae6fa3cc91fab7d1721ba",
+    "public/equipment.js": "c632119a13acab0b8c4003e69f03605dc6f8bbe47df07c54cc5b1e2c732838d6",
+    "public/inventory.js": "bca2154ff9072b804e7dd71c85a6c3faaa8d2ea0baf8e0eb5bf37f9d4aff5abd",
+    "public/purchases.js": "d7e5128d6dfcbebf9b4632e72db793e38a09d759cdfb8291d2fafde3e97e707a",
+    "public/repairs.js": "9f2e2ec4de3dc26a387cbe8527e40b4ff1b93065aceacbc11bcce1c9defee499",
+    "src/application.mjs": "fab45045032a38b7f1c35ed61ff0d042d128d96cd271524ecc1a8d20bdda29a0",
+    "src/equipment.mjs": "e2cf595830f2942a736e69a29541046ce8d9c7422f5dc056954151b296859cf6",
+    "src/inventory.mjs": "61060dc3062d2236ef6d648611f0a4118e3f026d03cb75e9312ec35d1360b5ad",
+    "src/purchases.mjs": "f752ff058eddb409080c48847266efe982b63abc78cbf3db0659830d0040f285",
+    "src/repairs.mjs": "7e9ae0ab6c9cb2df1642143a30a71230b3f2feda08458c99bee8e5c59a82947f",
+    "src/weekly-report.mjs": "7a4c913a1f5fe23ebd1dad8b3bb13e2e9a29dcc1baa85f3d8e6d9c0f9aecd319"
+  }
+}

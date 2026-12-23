@@ -303,3 +303,7 @@ erDiagram
 ```
 
 emr_tokens는 만료·소비 시각과 검증 문맥을 보관하며 원문 토큰은 저장하지 않는다. 실제 FK/고유키와 컬럼은 ONCARE_EMR_AUTH_DB.md 및010 SQL을 따른다.
+
+
+## Executive Insight 조회 확장
+ERD 관계 변경 없음. 기존 repair_requests→work_types/department/equipment/user, purchase_documents→purchase_document_items/goods_receipts, item_master→inventory_transactions/balances/policies를 읽는다. 업무와 재고 사이 미확정 자동 연결은 추가하지 않았다. [상세](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md).

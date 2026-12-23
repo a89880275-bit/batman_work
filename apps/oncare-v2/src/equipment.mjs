@@ -17,6 +17,7 @@ async function saveAssetTx(tx,actor,id,body){const data=assetInput(body);await e
 }
 export async function saveAsset(db,actor,id,body){staff(actor);return command(db,actor,body,'EQUIPMENT_SAVE',id,tx=>saveAssetTx(tx,actor,id,body));}
 export async function listAssets(db,actor,url,installed=false,all=false){managerRead(actor);const {page,limit,offset,q}=v.pageParams(url),s=url.searchParams,vals=[],where=[];const add=(sql,x)=>{vals.push(x);where.push(sql.replaceAll('?',`$${vals.length}`));};
+ if(s.get('status_group')){const groups={holding:['INSTALLED','STANDBY','UNDER_REPAIR','EXTERNAL_REPAIR','LOANED','COLLECTED'],used:['INSTALLED','LOANED'],repair:['UNDER_REPAIR','EXTERNAL_REPAIR'],storage:['STANDBY','COLLECTED']};const key=v.enumValue(s.get('status_group'),Object.keys(groups));add('a.status=ANY(?::text[])',groups[key]);}
  if(installed)where.push("a.status IN ('INSTALLED','LOANED')");for(const k of ['department_id','equipment_type_id'])if(s.get(k))add(`a.${k}=?`,v.uuid(s.get(k)));
  if(s.get('status'))add('a.status=?',v.enumValue(s.get('status'),assetStates));for(const k of ['manufacturer','model_name','asset_no','serial_no'])if(s.get(k))add(`a.${k} ILIKE ?`,'%'+v.text(s.get(k),100)+'%');
  if(s.get('from'))add('a.installed_on>=?::date',day(s.get('from'),{future:true}));if(s.get('to'))add('a.installed_on<=?::date',day(s.get('to'),{future:true}));assert(!s.get('from')||!s.get('to')||s.get('from')<=s.get('to'),invalid());

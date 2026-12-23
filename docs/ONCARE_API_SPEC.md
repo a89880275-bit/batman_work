@@ -444,3 +444,9 @@ EMR 세션 교환 API는 신설 제안 단계. 기존 현장 쓰기 API는 EMR_V
 기존 /api/v1 유지. EMR 발급/교환/허용부서/선택과 관리자 EMR 현황·잠금해제 API 추가,현장 쓰기는 EMR 전용,접수 전 수정 추가. 상세는 ONCARE_EMR_AUTH_API.md. 실제 병원 어댑터는 미설정으로 차단 상태다.
 
 상세: [구현·완료 보고](ONCARE_EMR_AUTH_IMPLEMENTATION.md), [API](ONCARE_EMR_AUTH_API.md), [DB](ONCARE_EMR_AUTH_DB.md), [시험](ONCARE_EMR_AUTH_TEST_REPORT.md).
+
+
+## Executive Insight 로컬 구현
+GET /api/v1/executive/overview, ADMIN·MANAGER_VIEWER 조회 허용. period=today|week|previous-week|month|previous-month|year|custom, custom은 from/to 필수(YYYY-MM-DD, 최대5년). 응답 data: period, kpi, dataAvailability, attention, overdue, trend, equipment, departments, repairCount, staff, historical, assets, purchase, inspection, inventory, deferred. KST 기간·현재 기준지표·원본별 집계 범위를 분리한다. 익명401, 다른 역할403, 변경메서드403. 과거 9단계 분석 API 제안과 별도로 실제 구현된 경로다.
+
+[구현·필터·검증 상세](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md). 기존 쓰기 API, HELP/Delphi 규격은 유지. DB·환경변수 변경 없음.

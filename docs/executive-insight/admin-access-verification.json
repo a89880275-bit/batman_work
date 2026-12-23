@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-12-23T07:47:47.177Z",
+  "scope": "Executive administrator access follow-up",
+  "allowedRoles": [
+    "ADMIN",
+    "MANAGER_VIEWER"
+  ],
+  "tests": 38,
+  "passed": 38,
+  "failed": 0,
+  "skipped": 0,
+  "build": {
+    "files": 386,
+    "productionPackages": 14,
+    "symlinks": 0
+  },
+  "DBChanged": false,
+  "deployed": false,
+  "sourceSHA256": {
+    "src/executive-insight.mjs": "8155088e33bd68b2a91f9818181c235b6f924786b227342a89d2b922fb2521a0",
+    "public/executive-insight.js": "aab37b73eeaae8438f3c0b5adc5397c6a1516640b27347b20ea98386e26a79c9",
+    "public/app.js": "60ab9cc5fc5ab4d0527dfbeb44e3738128cdbc8261d853ff10ef73697be4d332"
+  }
+}

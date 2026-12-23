@@ -85,15 +85,19 @@ export async function changeRepair(db,actor,id,action,body,correlation){v.uuid(i
  await record(tx,actor,action.toUpperCase(),before,next,note,correlation);return next;
  });
 }
-const joins=` JOIN departments d ON d.id=r.department_id JOIN equipment_types e ON e.id=r.equipment_type_id JOIN work_types w ON w.id=r.work_type_id LEFT JOIN users u ON u.id=r.assigned_user_id LEFT JOIN users c ON c.id=r.completed_by LEFT JOIN progress_codes p ON p.id=r.detail_status_id`;
+const joins=` JOIN departments d ON d.id=r.department_id LEFT JOIN equipment_types e ON e.id=r.equipment_type_id JOIN work_types w ON w.id=r.work_type_id LEFT JOIN users u ON u.id=r.assigned_user_id LEFT JOIN users c ON c.id=r.completed_by LEFT JOIN progress_codes p ON p.id=r.detail_status_id`;
 const columns=`r.*,d.name department_name,e.name equipment_name,w.name work_name,u.display_name assigned_name,c.display_name completed_name,p.name detail_name,GREATEST(0,(now() AT TIME ZONE 'Asia/Seoul')::date-(r.requested_at AT TIME ZONE 'Asia/Seoul')::date) elapsed_days`;
 const sortColumns={repair_no:'r.repair_no',requested_at:'r.requested_at',completed_at:'r.completed_at',department:'d.name',work:'w.name',equipment:'e.name',model_name:'r.model_name',symptom:'r.symptom',resolution:'r.resolution',status:'r.status',assigned:'u.display_name',created_at:'r.created_at',elapsed_days:'r.requested_at',source:'r.request_source',detail:'p.name',remarks:'r.remarks',urgent:'r.urgent',waiting:'r.requested_at',requester_name:'r.requester_name',equipment_location:'r.equipment_location',selfcare_result:'r.selfcare_result'};
+import {weeklyWorkCodes} from './reporting-codes.mjs';
 export function filters(url){const s=url.searchParams,vals=[],where=[],add=(sql,value)=>{vals.push(value);where.push(sql.replaceAll('?',`$${vals.length}`));};
  const page=Number(s.get('page')||1),limit=Number(s.get('limit')||50);assert(Number.isInteger(page)&&page>=1&&page<=10000&&[20,50,100].includes(limit),invalid());
  const mode=s.get('mode')||'all';v.enumValue(mode,['all','pending','completed','daily']);
  if(mode==='pending')where.push("r.status IN ('REQUESTED','ACCEPTED','IN_PROGRESS')");if(mode==='completed')where.push("r.status='COMPLETED'");
- for(const k of ['department_id','equipment_type_id','work_type_id','assigned_user_id'])if(s.get(k)){if(k==='assigned_user_id'&&s.get(k)==='unassigned')where.push('r.assigned_user_id IS NULL');else add(`r.${k}=?`,v.uuid(s.get(k)));}
+ for(const k of ['department_id','equipment_type_id','work_type_id','assigned_user_id'])if(s.get(k)){if(k==='equipment_type_id'&&s.get(k)==='unclassified')where.push('e.id IS NULL');else if(k==='assigned_user_id'&&s.get(k)==='unassigned')where.push('r.assigned_user_id IS NULL');else add(`r.${k}=?`,v.uuid(s.get(k)));}
  if(s.get('status'))add('r.status=?',v.enumValue(s.get('status'),statuses));if(s.get('request_source'))add('r.request_source=?',v.enumValue(s.get('request_source'),['PHONE','DIRECT','WEB']));
+ if(s.get('executive_scope')==='true')add('w.code=ANY(?::text[])',weeklyWorkCodes);
+ if(s.get('work_kind'))add('w.operation_kind=?',v.enumValue(s.get('work_kind'),['REPAIR']));
+ if(s.get('exclude_sunday')==='true')where.push("EXTRACT(DOW FROM r.requested_at AT TIME ZONE 'Asia/Seoul')<>0");
  if(s.get('exclude_cancelled')==='true')where.push("r.status<>'CANCELLED'");
  if(s.get('q'))add("(r.repair_no ILIKE ? OR r.model_name ILIKE ? OR r.symptom ILIKE ? OR r.resolution ILIKE ? OR d.name ILIKE ?)",'%'+v.text(s.get('q'),80)+'%');
  const basis=s.get('date_basis')||'requested_at';v.enumValue(basis,['requested_at','completed_at','created_at']);

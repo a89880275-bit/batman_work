@@ -83,6 +83,8 @@ test('manager viewer role preserves read access, history and operational boundar
   await page.locator('[name=login_id]').fill(account.login_id);
   await page.locator('[name=password]').fill(account.password);
   await page.getByRole('button',{name:'로그인',exact:true}).click();
+  await page.getByRole('heading',{name:'운영 종합현황',exact:true}).waitFor();
+  await clickWorkspaceMenu(page,'전체 업무일지');
   await page.getByRole('heading',{name:'전체 업무일지',exact:true}).waitFor();
   await page.locator('.repair-table tbody tr').first().waitFor();
   assert.match(await page.locator('.topbar').innerText(),/팀장·임원/);

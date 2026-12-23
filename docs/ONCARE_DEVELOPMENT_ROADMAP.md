@@ -97,3 +97,7 @@ EMR 정책은 분석·설계 상태이며 구현은 별도 승인 대기. 9-A~D 
 EMR 별도 구현 A~H의 공통/개발모의/DB/화면/Delphi·개발검증 진행결과를 추가했다. 실제 병원 연계·운영은 대기.8단계는 업무협의 후 개발 예정(보류),9단계는9-A~D 설계 완료·본 구현 승인 대기이며 이번에 개발하지 않았다.
 
 상세: [구현·완료 보고](ONCARE_EMR_AUTH_IMPLEMENTATION.md), [API](ONCARE_EMR_AUTH_API.md), [DB](ONCARE_EMR_AUTH_DB.md), [시험](ONCARE_EMR_AUTH_TEST_REPORT.md).
+
+
+## Executive Insight 후속 구현
+사용자 승인 범위 EX-03~07·EX-09~10 로컬 구현·검증. EX-08 반복 장애·교체 검토는 기준 협의 전 보류. 8단계 자동 재고 연계는 업무협의 후 개발 예정(보류) 유지. 운영 배포·Push는 별도 승인 대기. [실제 구현·검증 보고](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md).

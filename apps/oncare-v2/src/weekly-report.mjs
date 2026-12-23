@@ -1,9 +1,8 @@
 import {assert,invalid} from './errors.mjs';
 import {managerRead,currentManager} from './repairs.mjs';
 
-export const weeklyWorkCodes=Object.freeze([
-  '01','02','03','04','05','06','07','08','09','99','COLLECT','LOAN','RETURN'
-]);
+import {weeklyWorkCodes} from './reporting-codes.mjs';
+export {weeklyWorkCodes};
 export const weeklyBasis='업무 발생일(서울 시간) 기준 · 월~토 · 승인된 업무구분 13개 · 취소 제외 · 조회 시점의 현재 상태';
 const weekdays=['월','화','수','목','금','토'];
 

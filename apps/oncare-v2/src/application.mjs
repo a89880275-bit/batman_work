@@ -13,6 +13,7 @@ import * as v from './validation.mjs';
 import * as repairs from './repairs.mjs';
 import { exportRepairs } from './repair-export.mjs';
 import {weeklyReport} from './weekly-report.mjs';
+import {executiveOverview} from './executive-insight.mjs';
 import {exportWeeklyReport} from './weekly-report-export.mjs';
 import * as portal from './portal.mjs';
 import * as notifications from './notifications.mjs';
@@ -89,13 +90,14 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
       if(actor.user_type==='MANAGER_VIEWER'){
         // Only declared read surfaces are available. Existing personal account routes return above.
         const readable=/^\/api\/v1\/(repairs|equipment|external-repairs|equipment-loans|vendors|purchases|purchase-items|inventory|reference)(\/|$)/.test(route)
-          || route==='/api/v1/reports/weekly-work';
+          || route==='/api/v1/reports/weekly-work'||route==='/api/v1/executive/overview';
         assert(request.method==='GET'&&readable,denied());
       }
       const externalAccount=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login\/account$/i);
       if(externalAccount&&request.method==='POST')return respond(await externalLogin.issueAccount(db,actor,externalAccount[1],body,correlationId),201);
       const externalDepartment=route.match(/^\/api\/v1\/admin\/departments\/([0-9a-f-]+)\/external-login$/i);
       if(externalDepartment){if(request.method==='GET')return respond(await externalLogin.adminView(db,actor,externalDepartment[1]));if(request.method==='PATCH')return respond(await externalLogin.configure(db,actor,externalDepartment[1],body,correlationId));throw store.notFound();}
+      if(route==='/api/v1/executive/overview'){assert(request.method==='GET',denied());return respond(await executiveOverview(db,actor,url.searchParams));}
       if(request.method==='GET'&&route==='/api/v1/reports/weekly-work'){
         const report=await weeklyReport(db,actor,url.searchParams);
         return respond({...report,xlsxBase64:exportWeeklyReport(report).toString('base64')});

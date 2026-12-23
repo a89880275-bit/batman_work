@@ -192,3 +192,7 @@ SQL은 [검토안](sql/ONCARE_PHASE6_DRAFT.sql)에만 있으며 자동 migration
 010 EMR 인증 비파괴 확장 적용. 기존001~009 보존. 과거 WEB 신청을 EMR로 소급 추정하지 않고 신규 portal_auth_method 필드로 구분한다. 신규 설계된9단계 마이그레이션은010을 덮어쓰지 말고 다음011 이상 번호를 검토한다.
 
 상세: [구현·완료 보고](ONCARE_EMR_AUTH_IMPLEMENTATION.md), [API](ONCARE_EMR_AUTH_API.md), [DB](ONCARE_EMR_AUTH_DB.md), [시험](ONCARE_EMR_AUTH_TEST_REPORT.md).
+
+
+## Executive Insight
+새 테이블·컬럼·마이그레이션 없음. 기존 업무, 코드, 사용자, 자산, 명세서·입고, 재고 테이블을 REPEATABLE READ로 조회한다. 운영 DB 연결 및 변경은 수행하지 않았다. [원본·집계 기준과 검증](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md).
