@@ -22,7 +22,10 @@ export function exportWeeklyReport(report) {
     ...rows.map(row=>[row.name,...countCells(row)]),
     ['전체 합계',...countCells(totals)],
     ['집계 기준',basis],
-    ['완료 상태는 조회 후 변경될 수 있습니다.']
+    ['완료 상태는 조회 후 변경될 수 있습니다.'],
+    [],['부서별 업무 발생현황'],['요청부서','발생 건수','비율 (%)'],
+    ...(report.departments||[]).map(row=>[row.name,row.total,totals.total?Math.round(row.total*1000/totals.total)/10:0]),
+    ['부서별 전체 합계',totals.total,totals.total?100:'-']
   ];
   const sheetData=data.map((row,i)=>
     '<row r="'+(i+1)+'">'+row.map((value,j)=>{

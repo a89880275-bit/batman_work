@@ -1,3 +1,4 @@
+import {sortDepartments} from './clinical-ui.js';
 import {icon,statusBadge,formatListDate,setupGrid,repairSource} from './clinical-ui.js';
 import {createWorklogDetail} from './worklog-detail.js';
 import {fetchDownload} from './download.js';
@@ -66,7 +67,7 @@ export async function renderRepairs(content,helpers,mode='all'){
 }
 async function loadReferences(){const all=async kind=>{const rows=[];for(let page=1;page<=100;page++){const r=await ui.api(`/reference/${kind}?page=${page}`);rows.push(...r.rows);if(rows.length>=r.total)return rows;}throw new Error('기초정보 범위가 큽니다. 관리자에게 문의하세요.');};
  const [departments,equipment,work,progress,symptom,resolution,extra]=await Promise.all([all('departments'),all('equipment-types'),all('work-types'),all('progress-codes'),all('symptom-templates'),all('resolution-templates'),ui.api('/repairs/references')]);
- return {departments,equipment,work,progress,symptom,resolution,...extra};}
+ return {departments:sortDepartments(departments),equipment,work,progress,symptom,resolution,...extra};}
 function close(force=false){if(!force&&dirty&&!confirm('입력 중인 내용을 버릴까요?'))return;dirty=false;ui.dialog.close();returnFocus?.focus();}
 function open(title,form){const {node:n,button:b,dialog}=ui;returnFocus=document.activeElement;dialog.replaceChildren(n('div',{class:'dialog-head'},n('h2',{},title),b('닫기',()=>close())),n('div',{class:'dialog-body'},form));if(!dialog.open)dialog.showModal();}
 function templates(form,equipment,kind,target){const {node:n,button:b}=ui,area=n('div',{class:'template-buttons'});const draw=()=>{area.replaceChildren(n('small',{},kind==='symptom'?'장애 문구':'처리 문구'),...refs[kind].filter(x=>!x.equipment_type_id||x.equipment_type_id===equipment.value).map(x=>b(x.name,()=>{const input=form.elements[target];input.value=(input.value?input.value+'\n':'')+x.body;dirty=true;})));};equipment.addEventListener('change',draw);draw();return area;}

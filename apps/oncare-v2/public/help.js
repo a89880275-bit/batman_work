@@ -1,3 +1,4 @@
+import {sortDepartments} from './clinical-ui.js';
 import {icon} from './clinical-ui.js';
 
 const lookupUrl='/ichacare911/help?view=department';
@@ -29,7 +30,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
 
  let data,context={departments:[],pcs:[]};
  try{
-  data=await api('/help/bootstrap');
+  data=await api('/help/bootstrap');data.departments=sortDepartments(data.departments);
   if(hasContext){
    let failure='EMR 부서정보를 불러오지 못했습니다.';
    try{
@@ -72,7 +73,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
   let command=crypto.randomUUID(),lastPc=null,draft=null;
   const form=n('form',{class:'help-form'});
   const fields=n('fieldset',{class:'help-fields'});
-  const department=f('신청부서','department_id',preferredDepartment,{required:true,select:[['','부서를 선택해 주세요.'],...departments.map(d=>[d.id,d.name])]});
+  const department=f('신청부서','department_id',preferredDepartment,{required:true,preserveOrder:linked,select:[['','부서를 선택해 주세요.'],...departments.map(d=>[d.id,d.name])]});
   const select=department.querySelector('select');
   const search=n('input',{type:'search',maxlength:100,'aria-label':'부서명 검색',placeholder:'부서명으로 검색'});
   const searchField=n('label',{},'부서명 검색',search);
@@ -114,7 +115,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
   const changeDepartment=b('부서 변경',async()=>{
    changeDepartment.disabled=true;submit.disabled=true;
    try{
-    data=await api('/help/bootstrap');
+    data=await api('/help/bootstrap');data.departments=sortDepartments(data.departments);
     linked=false;context={departments:[],pcs:[]};departments=data.departments;
     linkedBadge.hidden=true;changeDepartment.hidden=true;searchField.hidden=false;
     select.value='';applyDepartments();search.focus();

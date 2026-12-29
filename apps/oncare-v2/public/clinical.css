@@ -756,3 +756,38 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .clinical-pro .content[data-workspace-area=work] .repair-table{max-height:none;overflow-y:clip}
 }
 @media screen and (min-width:1101px) and (max-width:1599px) and (min-height:650px){.clinical-pro .content[data-workspace-area=work] .worklog-layout.detail-open .worklog-detail{top:76px;max-height:calc(100dvh - 95px)}}
+/* Amber treatment for new repair requests; existing reminder/assignment styles stay intact. */
+.notification-toast.new-web{background:#FFF4DB;border-color:#D99B27;border-left-color:#D99B27;color:#172D40;box-shadow:0 4px 16px #66360024}
+.notification-toast.new-web .notification-toast-heading{background:#FCD778;color:#663600;padding:10px;border-radius:6px}
+.notification-toast.new-web .notification-toast-heading>strong{font-size:15px}
+.notification-toast.new-web .notification-toast-heading>span{font-weight:700}
+.notification-toast.new-web .notification-toast-symptom{background:#FFFBF0;border:1px solid #D99B27;border-radius:6px;padding:9px 10px;margin-block:10px;line-height:1.6}
+.notification-toast.new-web .actions button{background:#FFFBF0;border-color:#A86D12;color:#663600}
+.notification-toast.new-web .actions button.primary{background:#8A4B08;border-color:#8A4B08;color:#FFFFFF;font-weight:700}
+.notification-toast.new-web .actions button.primary:hover{background:#6F3C06;border-color:#6F3C06}
+.notification-toast.new-web:hover,.notification-toast.new-web:focus-within{border-color:#A86D12}
+.notification-toast.new-web.urgent,.notification-toast.new-web.urgent:hover,.notification-toast.new-web.urgent:focus-within{border-left-color:#B91C1C}
+.notification-toast.new-web :is(button,a):focus-visible{outline:2px solid #663600;outline-offset:3px}
+/* Clinical Blue: row-selected worklog detail panel. */
+.clinical-pro .worklog-detail{background:#EFF6FF;border-color:#6FA9D1;box-shadow:0 4px 16px #15334B18}
+.clinical-pro .worklog-detail .detail-head{background:#17669D;color:#FFFFFF;border-bottom:1px solid #125580}
+.clinical-pro .worklog-detail .detail-head h2,.clinical-pro .worklog-detail .detail-head small{color:#FFFFFF}
+.clinical-pro .worklog-detail .detail-head .icon-button{color:#FFFFFF;border-color:transparent}
+.clinical-pro .worklog-detail .detail-head .icon-button:hover{background:#125580}
+.clinical-pro .worklog-detail .detail-head .icon-button:focus-visible{outline-color:#FFFFFF}
+.clinical-pro .worklog-detail .detail-section{border-bottom-color:#C4DCEF}
+.clinical-pro .worklog-detail .detail-section h3{color:#125580}
+.clinical-pro .worklog-detail .detail-note{background:#FFFFFF;border:1px solid #C4DCEF;border-left:3px solid #6FA9D1}
+.clinical-pro .worklog-detail .detail-note h4{color:#125580}
+.clinical-pro .worklog-detail .detail-footer{background:#E1EEFA;border-top:1px solid #B4D1E8}
+.clinical-pro .worklog-detail .detail-footer button:not(.primary):not(.danger){color:#125580;border-color:#6FA9D1;background:#FFFFFF}
+.clinical-pro .weekly-departments{margin-top:12px}
+.clinical-pro .weekly-departments table{width:100%;min-width:0;table-layout:fixed}
+.clinical-pro .weekly-departments :is(th,td){overflow-wrap:anywhere}
+.clinical-pro .weekly-departments th[scope=row]{position:static;background:transparent;color:#172D40;text-align:left}
+.clinical-pro .weekly-departments tr>:not(:first-child){text-align:right;width:24%}
+.clinical-pro .weekly-departments tfoot{background:#E1EEFA;font-weight:700}
+@media print{.clinical-pro .weekly-departments{margin-top:7px;break-inside:auto}.weekly-departments h2{break-after:avoid}.weekly-departments thead{display:table-header-group}.weekly-departments tr{break-inside:avoid}}
+@media print{.clinical-pro .content[data-workspace-area=reports] .weekly-departments table :is(th,td){position:static;height:auto;padding:1px 4px;line-height:1.15;font-size:8pt}.weekly-departments .weekly-note{margin:2px 0}.weekly-departments tfoot{display:table-row-group}}
+/* Preserve the original report layout; department statistics print as an appendix. */
+@media print{.clinical-pro .weekly-departments{break-before:page}}

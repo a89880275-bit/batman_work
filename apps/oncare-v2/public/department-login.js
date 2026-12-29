@@ -1,3 +1,4 @@
+import {sortDepartments} from './clinical-ui.js';
 // Field login uses department selection; it never downloads account/login IDs.
 export function renderDepartmentLogin(form,{node,field,api,onLogin,initialError=''}){
  const err=node('div',{'aria-live':'polite'}),results=node('div',{'aria-live':'polite'}),mode=node('p',{class:'notice'},'부서목록 공개 승인이 확인되지 않아 정확한 부서코드로 조회합니다. 코드 또는 비밀번호는 전산팀에 문의해 주세요.');
@@ -6,7 +7,7 @@ export function renderDepartmentLogin(form,{node,field,api,onLogin,initialError=
  const load=async()=>{const current=++generation;searchButton.disabled=true;err.replaceChildren();try{const data=await api('/auth/department/options?q='+encodeURIComponent(search.querySelector('input').value));if(current!==generation)return;
  mode.textContent=data.directory_enabled?'부서명 또는 부서코드로 검색한 후 조회할 부서를 선택하세요.':'정확한 부서코드로 검색해 주세요. 부서목록 전체 공개는 제한되어 있습니다.';
  if(data.directory_enabled){search.firstChild.textContent='부서명 또는 부서코드';search.querySelector('input').setAttribute('aria-label','부서명 또는 부서코드');}
- const list=select.querySelector('select');list.replaceChildren(node('option',{value:''},'부서를 선택하세요'),...data.departments.map(d=>node('option',{value:d.id},`${d.name} (${d.code})`)));if(data.departments.length===1)list.value=data.departments[0].id;
+ const list=select.querySelector('select');list.replaceChildren(node('option',{value:''},'부서를 선택하세요'),...sortDepartments(data.departments).map(d=>node('option',{value:d.id},`${d.name} (${d.code})`)));if(data.departments.length===1)list.value=data.departments[0].id;
  results.textContent=data.departments.length?`${data.departments.length}개 부서를 찾았습니다.`:'조회 가능한 부서가 없습니다. 정확한 코드와 외부 조회 허용 여부를 전산팀에 확인해 주세요.';
  }catch(e){err.replaceChildren(node('div',{class:'error',role:'alert'},e.message));}finally{searchButton.disabled=false;}};
  searchButton.addEventListener('click',load);search.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load();}});

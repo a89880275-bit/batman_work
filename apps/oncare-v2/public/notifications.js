@@ -93,7 +93,7 @@ async function showBatch(s,data){
  s.overflowUnlisted+=Number(data.overflow_unlisted_count||0);
  overflowSummary(s);
 }
-const requestSources={EMR_CONTEXT:'EMR 연계',DIRECT_WEB:'웹 직접 접속',MOBILE_WEB:'모바일 접속',WEB:'웹 신청',PHONE:'전화접수',DIRECT:'전산팀 직접등록'};
+const requestSources={EMR_CONTEXT:'유니히스',DIRECT_WEB:'웹 직접 접속',MOBILE_WEB:'모바일 접속',WEB:'웹 신청',PHONE:'전화접수',DIRECT:'전산팀 직접등록'};
 async function openNotificationRepair(s,item){
  if(s.stopped)return;
  try{

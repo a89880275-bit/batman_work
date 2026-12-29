@@ -82,7 +82,11 @@ export function setupGrid({table,container,tools,n,b,id,headers,widths,pro=false
 }
 
 export function repairSource(row){
- const channels={EMR_CONTEXT:'EMR 연계',DIRECT_WEB:'웹 직접 접속',MOBILE_WEB:'모바일 접속'};
+ const channels={EMR_CONTEXT:'유니히스',DIRECT_WEB:'웹 직접 접속',MOBILE_WEB:'모바일 접속'};
  const sources={PHONE:'전화접수',DIRECT:'전산팀 직접등록',WEB:'웹'};
  return channels[row.help_entry_channel]||sources[row.request_source]||'—';
 }
+
+const departmentCollator=new Intl.Collator('ko-KR',{numeric:true,sensitivity:'base'});
+export function sortDepartments(rows){return [...rows].sort((a,b)=>departmentCollator.compare(a.name||'',b.name||'')||departmentCollator.compare(a.code||a.id||'',b.code||b.id||''));}
+export function sortDepartmentOptions(rows){return [...rows].sort((a,b)=>!a[0]?-1:!b[0]?1:departmentCollator.compare(a[1],b[1]));}

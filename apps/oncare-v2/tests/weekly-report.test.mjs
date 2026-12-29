@@ -74,3 +74,17 @@ test('weekly report API and workbook from the same grouped snapshot',async t=>{
     assert.match(sheet,/<c r="H5" s="0" t="inlineStr"><is><t xml:space="preserve">-<\/t>/);
   });
 });
+
+test('department counts share weekly/monthly source totals, retain inactive department history and numeric Excel',async t=>{
+ const f=await weeklyFixture();t.after(()=>f.close());const api=client(f);await api.login(f.credentials.find(x=>x.user_type==='ADMIN'));
+ const {rows:[d]}=await f.db.query("INSERT INTO departments(code,name,category,active) SELECT 'WR_DEPT_TEST','가상 비활성 지원부서',category,false FROM departments LIMIT 1 RETURNING id");
+ await f.db.query("UPDATE repair_requests SET department_id=$1 WHERE id IN (SELECT id FROM repair_requests WHERE status<>'CANCELLED' ORDER BY requested_at LIMIT 5)",[d.id]);
+ for(const query of ['date=2026-12-17','month=2026-12','date=2026-01-01']){
+  const result=await api.request('/reports/weekly-work?'+query);assert.equal(result.status,200);const r=result.data;
+  assert.equal(r.departments.reduce((n,d)=>n+d.total,0),r.totals.total);
+  const {rows:expected}=await f.db.query(`SELECT d.id,d.name,count(*)::int AS total FROM repair_requests r JOIN departments d ON d.id=r.department_id JOIN work_types w ON w.id=r.work_type_id WHERE r.requested_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Seoul') AND r.requested_at < ($2::date::timestamp AT TIME ZONE 'Asia/Seoul') AND r.status<>'CANCELLED' AND w.code=ANY($3::text[]) GROUP BY d.id,d.name`,[r.period.start,r.period.endExclusive,(await import('../src/weekly-report.mjs')).weeklyWorkCodes]);
+  assert.deepEqual(new Map(r.departments.map(x=>[x.id,x.total])),new Map(expected.map(x=>[x.id,x.total])));
+  assert.ok(r.departments.every((x,i,a)=>i===0||a[i-1].total>=x.total));
+  const sheet=worksheetFrom(r.xlsxBase64);assert.match(sheet,/부서별 업무 발생현황/);for(const row of r.departments){assert(sheet.includes(row.name));assert(sheet.includes('<v>'+row.total+'</v>'));}
+ }
+});

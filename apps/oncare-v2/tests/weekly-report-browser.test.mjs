@@ -88,7 +88,8 @@ test('weekly report Edge navigation, snapshot Excel and landscape A4 print',asyn
       const options={preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false};
       const pageCount=pdf=>Array.from(pdf.toString('latin1').matchAll(/\/Type\s*\/Page\b/g)).length;
       const standard=await page.pdf({...options,path:join(output,'weekly-a4-landscape.pdf')});
-      assert.equal(pageCount(standard),1);
+      assert.equal(pageCount(standard),2); // Original report + department appendix.
+      assert.equal(await page.locator('.weekly-departments tbody td').first().innerText(),'15');
       await page.emulateMedia({media:'screen'});
       await f.db.query(`INSERT INTO equipment_types(code,name,sort_order)
         SELECT 'PRINT_'||i,'가상 분류 '||i,1000+i FROM generate_series(1,42) i`);

@@ -57,30 +57,33 @@ export async function weeklyReport(db,actor,query) {
     const period=query.has('month')?monthlyPeriod(clock.today,query):weeklyPeriod(clock.today,query);
     const {rows:cells}=await tx.query(`
       WITH grouped AS (
-        SELECT e.id AS equipment_id, (r.requested_at AT TIME ZONE 'Asia/Seoul')::date AS work_date,
+        SELECT e.id AS equipment_id,d.id AS department_id,d.name AS department_name, (r.requested_at AT TIME ZONE 'Asia/Seoul')::date AS work_date,
                count(*) AS total, count(*) FILTER (WHERE r.status='COMPLETED') AS completed
         FROM repair_requests r
         JOIN work_types w ON w.id=r.work_type_id
         LEFT JOIN equipment_types e ON e.id=r.equipment_type_id
+        LEFT JOIN departments d ON d.id=r.department_id
         WHERE r.requested_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Seoul')
           AND r.requested_at < ($2::date::timestamp AT TIME ZONE 'Asia/Seoul')
           AND r.status <> 'CANCELLED'
           AND w.code=ANY($3::text[])
-        GROUP BY e.id,work_date
+        GROUP BY e.id,d.id,d.name,work_date
       )
-      SELECT e.id,e.name,to_char(g.work_date,'YYYY-MM-DD') AS work_date,g.total,g.completed
+      SELECT e.id,e.name,to_char(g.work_date,'YYYY-MM-DD') AS work_date,g.department_id,g.department_name,g.total,g.completed
       FROM equipment_types e
       FULL JOIN grouped g ON g.equipment_id=e.id
       WHERE e.active OR g.total IS NOT NULL
       ORDER BY e.sort_order,e.code,g.work_date
     `,[period.start,period.endExclusive,weeklyWorkCodes]);
-    const equipment=new Map(),totals=emptyCounts(period.days.length);
+    const equipment=new Map(),departments=new Map(),totals=emptyCounts(period.days.length);
     for(const cell of cells){
       if(!equipment.has(cell.id))equipment.set(cell.id,{name:cell.name??'미분류',...emptyCounts(period.days.length)});
       if(!cell.work_date)continue;
       const index=period.mode==='month'?(date(cell.work_date).getUTCDay()+6)%7:period.days.findIndex(day=>day.date===cell.work_date);
       assert(index>=0,new Error("Weekly aggregate date outside the report period"));
       const total=Number(cell.total),completed=Number(cell.completed);
+      if(!departments.has(cell.department_id))departments.set(cell.department_id,{id:cell.department_id,name:cell.department_name??'미분류',total:0});
+      departments.get(cell.department_id).total+=total;
       for(const counts of [equipment.get(cell.id),totals]){
         counts.days[index]+=total;
         counts.total+=total;
@@ -90,7 +93,7 @@ export async function weeklyReport(db,actor,query) {
     }
     return {
       period, observedAt:new Date(clock.observed_at).toISOString(), basis:period.mode==='month'?monthlyBasis:weeklyBasis,
-      rows:[...equipment.values()],totals,
+      rows:[...equipment.values()],departments:[...departments.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'ko')),totals,
       completionRate:totals.total?Math.round(totals.completed*1000/totals.total)/10:null
     };
   });

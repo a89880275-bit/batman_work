@@ -1,4 +1,4 @@
-import {createWorkspace} from './clinical-ui.js';
+import {createWorkspace,sortDepartmentOptions} from './clinical-ui.js';
 import {renderAnonymousHelp} from './help.js';
 import {renderDepartmentLogin,editExternalDepartment} from './department-login.js';
 import {renderEmrAdmin,departmentSelector,emrEntry} from './emr.js';
@@ -39,7 +39,7 @@ async function api(path,method='GET',body,refresh=true,options={}){
 async function csrf(){const data=await api('/auth/csrf');state.csrf=data.csrf_token;}
 async function me(){const result=await api('/auth/me');state.user=result.user;state.env=result.app_env;return result;}
 function field(title,name,value='',options={}){
-  let input;if(options.select){input=node('select',{name,required:options.required});for(const [key,label]of options.select){const item=node('option',{value:key},label);item.selected=String(key)===String(value??'');input.append(item);}}
+  let input;if(options.select){input=node('select',{name,required:options.required});for(const [key,label]of (/(^|_)department_id$/.test(name)&&!options.preserveOrder?sortDepartmentOptions(options.select):options.select)){const item=node('option',{value:key},label);item.selected=String(key)===String(value??'');input.append(item);}}
   else if(options.textarea)input=node('textarea',{name,maxlength:options.max||500,required:options.required},value||'');
   else input=node('input',{name,type:options.type||'text',value:value??'',required:options.required,readonly:options.readonly,maxlength:options.max||(options.type==='password'?128:100),
     ...(options.type==='password'?{autocomplete:options.autocomplete||'new-password',minlength:options.min||12}:{autocomplete:'off'}),...(options.type==='number'?{min:0,max:100000,step:1}:{})});

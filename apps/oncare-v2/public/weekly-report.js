@@ -48,6 +48,11 @@ function reportBody(n,report) {
         barMetrics(n,period.days.map((day,i)=>[day.label,totals.days[i]]),true)),
       n('section',{class:'panel'},n('h2',{},'장비별 업무 발생현황'),
         ranked.length?barMetrics(n,ranked.map(row=>[row.name,row.total]),false):n('p',{},'표시할 장비분류가 없습니다.'))),
+    n('section',{class:'panel weekly-departments'},n('h2',{},'부서별 업무 발생현황'),
+      n('p',{class:'weekly-note'},'선택한 기간의 발생 건수 기준 · 취소 제외 · 발생 건수 내림차순'),
+      report.departments?.length?n('table',{},n('thead',{},n('tr',{},['요청부서','발생 건수','비율'].map(label=>n('th',{scope:'col'},label)))),
+        n('tbody',{},report.departments.map(row=>n('tr',{},n('th',{scope:'row'},row.name),n('td',{},fmt.format(row.total)),n('td',{},(totals.total?row.total*100/totals.total:0).toFixed(1)+'%')))),
+        n('tfoot',{},n('tr',{},n('th',{scope:'row'},'전체 합계'),n('td',{},fmt.format(totals.total)),n('td',{},totals.total?'100.0%':'—')))):n('p',{class:'empty'},'선택한 기간에 발생한 업무가 없습니다.')),
     n('p',{class:'weekly-footnote'},report.basis+' · 조회일시 '+timestamp.format(new Date(report.observedAt)))
   ];
 }
