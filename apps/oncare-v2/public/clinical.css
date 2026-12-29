@@ -733,3 +733,26 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
 .weekly-report[data-mode=month] .weekly-bars.daily{grid-template-columns:repeat(7,minmax(0,1fr))}
 .weekly-report[data-mode=month] .weekly-table table{min-width:750px}
 @media print{.weekly-report[data-mode=month] .weekly-table table{min-width:0}}
+
+/* Worklog paging stays beside the list toolbar controls. */
+.clinical-shell .list-tools .worklog-pagination{padding:0;border:0;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.clinical-shell .list-tools .worklog-pagination>span{margin:0 4px 0 0}
+.clinical-shell .worklog-pagination button{min-height:30px;height:30px;padding:4px 9px;font-size:12px}
+@media(max-width:1100px){.clinical-shell .worklog-panel>.list-tools{flex-wrap:wrap}}
+@media(max-width:700px){.clinical-shell .list-tools .worklog-pagination{flex-basis:100%;justify-content:flex-end}.clinical-shell .list-tools .worklog-pagination>span{margin-right:auto}.clinical-shell .worklog-pagination button{min-height:36px;height:36px}}
+/* Worklog: one vertical scroll owner, sized from the available workspace. */
+@media screen and (min-width:1101px) and (min-height:650px){
+ .clinical-pro .content[data-workspace-area=work]{height:calc(100dvh - 54px);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .clinical-pro .content[data-workspace-area=work]>:not(.worklog-layout){flex-shrink:0}
+ .clinical-pro .content[data-workspace-area=work] .worklog-layout{flex:1;min-height:0;align-items:stretch}
+ .clinical-pro .content[data-workspace-area=work] .worklog-list{display:flex;min-height:0}
+ .clinical-pro .content[data-workspace-area=work] .worklog-panel{display:flex;flex-direction:column;flex:1;min-height:0}
+ .clinical-pro .content[data-workspace-area=work] .list-tools{flex-shrink:0}
+ .clinical-pro .content[data-workspace-area=work] .repair-table{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
+ .clinical-pro .content[data-workspace-area=work] .repair-search:has(details[open]){max-height:40dvh;overflow:auto}
+ .clinical-pro .content[data-workspace-area=work] .worklog-detail{max-height:100%;top:0}
+}
+@media screen and (max-width:1100px),screen and (max-height:649px){
+ .clinical-pro .content[data-workspace-area=work] .repair-table{max-height:none;overflow-y:clip}
+}
+@media screen and (min-width:1101px) and (max-width:1599px) and (min-height:650px){.clinical-pro .content[data-workspace-area=work] .worklog-layout.detail-open .worklog-detail{top:76px;max-height:calc(100dvh - 95px)}}
