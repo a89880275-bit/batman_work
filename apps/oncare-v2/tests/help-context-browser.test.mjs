@@ -87,7 +87,7 @@ test('Delphi7 real WinHTTP CP949 to HELP anonymous desktop/mobile and public sel
    await page.locator('[name=department_id]').selectOption({label:'가상 마스터 NS01'});
    await page.getByText('장비 상세정보 (선택)',{exact:true}).click();
    await page.getByLabel('PC명 (선택)',{exact:true}).fill('TEST-MANUAL-PC');
-   await page.getByLabel('장비 IP (선택)',{exact:true}).fill('192.0.2.77');
+   await page.getByLabel('장비 IP *',{exact:true}).fill('192.0.2.77');
    await page.getByLabel('신청자 이름 *',{exact:true}).fill('가상 외부 검수자');
    await page.getByLabel('내선번호 *',{exact:true}).fill('8750');
    await page.getByLabel('고장장비 실제 설치장소 *',{exact:true}).fill('가상 외부 검수 위치');

@@ -15,10 +15,11 @@ test('기초 SQL 마이그레이션·코드·환경·감사 무결성',async t=>
     for(const name of ['purchase_headers','stock_transactions'])assert.ok(!names.includes(name));
   });
   await t.test('마이그레이션과 초기 코드 재실행으로 중복/덮어쓰기 없음',async()=>{
+    const equipmentCountBefore=Number((await f.db.query('SELECT count(*) AS n FROM equipment_types')).rows[0].n);
     assert.deepEqual(await migrate(f.db,'LOCAL'),[]);
     await f.engine.exec(await readFile(new URL('../migrations/002_initial_codes.sql',import.meta.url),'utf8'));
     assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM work_types')).rows[0].n),13); // 기존10개 + 5단계 비중복3개
-    assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM equipment_types')).rows[0].n),12);
+    assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM equipment_types')).rows[0].n),equipmentCountBefore);
     assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM progress_codes')).rows[0].n),8);
     assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM work_statuses')).rows[0].n),5);
     assert.equal(Number((await f.db.query('SELECT count(*) AS n FROM users')).rows[0].n),6);

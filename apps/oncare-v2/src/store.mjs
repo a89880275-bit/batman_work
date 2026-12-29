@@ -18,11 +18,12 @@ export async function audit(tx, actor, action, targetType, targetId, before, aft
     VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8)`,
     [actor?.id || null, action, targetType, targetId, JSON.stringify(snapshot(before)), JSON.stringify(snapshot(after)), result, correlationId]);
 }
-export async function currentAdmin(tx, actor) {
+async function currentRole(tx, actor, roles) {
   const row = (await tx.query('SELECT id,user_type,active,credential_version,must_change_password FROM users WHERE id=$1 FOR SHARE', [actor.id])).rows[0];
-  assert(row?.active && row.user_type === 'ADMIN' && !row.must_change_password && row.credential_version === actor.credential_version, denied());
+  assert(row?.active && row.user_type === actor.user_type && roles.includes(row.user_type) && !row.must_change_password && row.credential_version === actor.credential_version, denied());
   if (actor.session_hash) assert((await tx.query('SELECT token_hash FROM auth_sessions WHERE token_hash=$1 AND revoked_at IS NULL AND expires_at>now()',[actor.session_hash])).rows[0],denied());
 }
+export async function currentAdmin(tx,actor){return currentRole(tx,actor,['ADMIN']);}
 export const conflict = () => new AppError(409,'VERSION_CONFLICT','다른 사용자가 변경했습니다. 최신 정보를 다시 조회해 주세요.');
 export const notFound = () => new AppError(404,'NOT_FOUND','항목을 찾을 수 없습니다.');
 export async function revokeUser(tx, userId) {
@@ -49,9 +50,14 @@ function recordInput(kind, body) {
   return {spec,values};
 }
 export async function saveRecord(db, actor, kind, id, body, correlationId) {
+  const staffDepartment=actor.user_type==='TECHNICIAN'&&kind==='departments'&&!id;
+  assert(actor.user_type==='ADMIN'||staffDepartment,denied());
+  if(staffDepartment)body={...body,code:body.code||'LOCAL_'+randomUUID().replaceAll('-','').toUpperCase()};
   const {spec,values} = recordInput(kind,body);
+  if(staffDepartment){values.name=values.name.normalize('NFKC').trim().replace(/\s+/g,' ');values.registration_source='STAFF_REGISTERED';}
   return db.transaction(async tx => {
-    await currentAdmin(tx,actor);
+    await currentRole(tx,actor,staffDepartment?['TECHNICIAN']:['ADMIN']);
+    if(staffDepartment){await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',['staff-department-registration']);const duplicate=(await tx.query("SELECT id FROM departments WHERE lower(regexp_replace(btrim(name),'[[:space:]]+',' ','g'))=$1 LIMIT 1",[values.name.toLocaleLowerCase()])).rows[0];assert(!duplicate,new AppError(409,'DUPLICATE_DEPARTMENT','같은 이름의 부서가 이미 있습니다. 부서 목록을 확인해 주세요.'));}
     let before;
     if (id) {
       v.uuid(id); before = (await tx.query(`SELECT * FROM ${spec.table} WHERE id=$1 FOR UPDATE`,[id])).rows[0];
@@ -85,7 +91,7 @@ export async function saveRecord(db, actor, kind, id, body, correlationId) {
 export async function listRecords(db, actor, kind, params, admin = false) {
   const spec = Object.hasOwn(registries,kind) ? registries[kind] : null; assert(spec,notFound());
   if(actor.user_type==='DEPARTMENT')assert(['departments','equipment-types','symptom-templates'].includes(kind),denied());
-  if (admin) assert(actor.user_type === 'ADMIN',denied());
+  if (admin) assert(actor.user_type === 'ADMIN'||(actor.user_type==='TECHNICIAN'&&kind==='departments'),denied());
   const conditions = ['(code ILIKE $1 OR name ILIKE $1)'], values = [`%${params.q}%`];
   if (!admin) {
     conditions.push('active=true');

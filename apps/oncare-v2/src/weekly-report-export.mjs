@@ -11,12 +11,13 @@ const kst=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyl
 
 export function exportWeeklyReport(report) {
   const {period,rows,totals,completionRate,observedAt,basis}=report;
+  const monthly=period.mode==='month',lastColumn=String.fromCharCode(65+period.days.length+3);
   const data=[
-    ['OnCare 주간 업무보고'],
+    [monthly?'OnCare 월간 업무보고':'OnCare 주간 업무보고'],
     ['조회기간',period.start+' ~ '+period.end],
     ['조회일시 (KST)',kst(observedAt)],
     ['출력일시 (KST)',kst(Date.now())],
-    ['금주 발생',totals.total,'처리 완료',totals.completed,'미완료',totals.pending,'처리율 (%)',completionRate??'-'],
+    [monthly?'월간 발생':'금주 발생',totals.total,'처리 완료',totals.completed,'미완료',totals.pending,'처리율 (%)',completionRate??'-'],
     ['장비구분',...period.days.map(day=>day.label),'합계','완료','미완료'],
     ...rows.map(row=>[row.name,...countCells(row)]),
     ['전체 합계',...countCells(totals)],
@@ -34,9 +35,9 @@ export function exportWeeklyReport(report) {
   const criteriaRow=rows.length+8;
   const sheet=head+'<worksheet xmlns="'+main+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+
     '<sheetViews><sheetView workbookViewId="0"><pane ySplit="6" topLeftCell="A7" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
-    '<cols><col min="1" max="1" width="23" customWidth="1"/><col min="2" max="10" width="13" customWidth="1"/></cols>'+
-    '<sheetData>'+sheetData+'</sheetData><mergeCells count="5"><mergeCell ref="A1:J1"/><mergeCell ref="B2:J2"/>'+
-    '<mergeCell ref="B3:J3"/><mergeCell ref="B4:J4"/><mergeCell ref="B'+criteriaRow+':J'+criteriaRow+'"/></mergeCells>'+
+    '<cols><col min="1" max="1" width="23" customWidth="1"/><col min="2" max="'+(period.days.length+4)+'" width="13" customWidth="1"/></cols>'+
+    '<sheetData>'+sheetData+'</sheetData><mergeCells count="5"><mergeCell ref="A1:'+lastColumn+'1"/><mergeCell ref="B2:'+lastColumn+'2"/>'+
+    '<mergeCell ref="B3:'+lastColumn+'3"/><mergeCell ref="B4:'+lastColumn+'4"/><mergeCell ref="B'+criteriaRow+':'+lastColumn+criteriaRow+'"/></mergeCells>'+
     '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'+
     '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
   const styles=head+'<styleSheet xmlns="'+main+'">'+
@@ -55,7 +56,7 @@ export function exportWeeklyReport(report) {
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':head+'<Relationships xmlns="'+packageRelations+'"><Relationship Id="rId1" Type="'+relations+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-    'xl/workbook.xml':head+'<workbook xmlns="'+main+'" xmlns:r="'+relations+'"><sheets><sheet name="주간 업무보고" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/workbook.xml':head+'<workbook xmlns="'+main+'" xmlns:r="'+relations+'"><sheets><sheet name="'+(monthly?'월간 업무보고':'주간 업무보고')+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels':head+'<Relationships xmlns="'+packageRelations+'"><Relationship Id="rId1" Type="'+relations+'/worksheet" Target="worksheets/sheet1.xml"/>'+
       '<Relationship Id="rId2" Type="'+relations+'/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml':styles,

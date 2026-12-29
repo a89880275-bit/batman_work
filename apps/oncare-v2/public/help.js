@@ -78,10 +78,10 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
   const searchField=n('label',{},'부서명 검색',search);
   const linkedBadge=n('span',{class:'help-linked'},icon('check'),'EMR 연계 완료');
   const pc=n('p',{class:'help-pc-reference'});
-  const pcName=f('PC명 (선택)','computer_name','',{max:150}),pcIp=f('장비 IP (선택)','equipment_ip','',{max:45});
+  const pcName=f('PC명 (선택)','computer_name','',{max:150}),pcIp=f('장비 IP','equipment_ip','',{max:45,required:true});
   const nameInput=pcName.querySelector('input'),ipInput=pcIp.querySelector('input');
   const pcDetails=n('details',{class:'help-device'},n('summary',{},'장비 상세정보 (선택)'),pc,
-   n('div',{class:'help-pair'},pcName,pcIp));
+   pcName);
   const applicant=n('div',{class:'help-pair'},
    f('신청자 이름','requester_name','',{required:true,max:100}),f('내선번호','requester_extension','',{required:true,max:20}));
   const place=f('고장장비 실제 설치장소','equipment_location','',{required:true,max:200});
@@ -109,7 +109,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
    if(!ipInput.value||ipInput.value===lastPc?.ip_address)ipInput.value=reference?.ip_address||'';
    lastPc=reference;
    pc.textContent=reference?'신청 PC 참고정보 · '+reference.computer_name+' / '+reference.ip_address+
-    ' · 실제 고장 장비가 다르면 아래 값을 수정해 주세요.':'실제 고장 장비의 PC명과 IP를 아는 경우 입력해 주세요.';
+    ' · 실제 고장 장비가 다르면 아래 값을 수정해 주세요.':'고장 장비의 IP는 필수입니다. PC명은 아는 경우 입력해 주세요.';
   }
   const changeDepartment=b('부서 변경',async()=>{
    changeDepartment.disabled=true;submit.disabled=true;
@@ -190,7 +190,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
     n('h2',{},'신청부서'),linkedBadge,changeDepartment),searchField,department,
     !departments.length?n('p',{class:'help-notice'},'수리신청을 받을 수 있는 등록 부서가 없습니다. 전산팀에 문의해 주세요.'):null),
    n('section',{class:'help-card help-equipment-section'},cards,guides,status),
-   n('section',{class:'help-card'},n('h2',{},'신청자 및 설치장소'),applicant,place,pcDetails),
+   n('section',{class:'help-card'},n('h2',{},'신청자 및 설치장소'),applicant,n('div',{class:'help-pair'},place,pcIp),pcDetails),
    n('section',{class:'help-card'},n('h2',{},'고장내용'),symptom,guidance,
     n('p',{id:'help-privacy',class:'help-privacy'},icon('alert'),'환자정보, 주민등록번호, 개인 연락처를 입력하지 마세요.')));
   form.append(fields,err,n('div',{class:'help-actions'},reset,submit));
@@ -204,7 +204,7 @@ export async function renderAnonymousHelp({root,node:n,button:b,field:f,api}){
    const reason=selection.guide_id?guides.querySelector('[data-guide="'+selection.guide_id+'"] [name=reason]'):null;
    delete values.reason;
    if(lastPc&&values.computer_name===lastPc.computer_name&&values.equipment_ip===lastPc.ip_address){
-    delete values.computer_name;delete values.equipment_ip;
+    delete values.computer_name;
    }
    const selfcare={...selection,...(reason?{reason:reason.value}:{})};
    busy=true;fields.disabled=submit.disabled=reset.disabled=true;

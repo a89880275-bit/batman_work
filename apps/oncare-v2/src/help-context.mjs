@@ -67,7 +67,7 @@ async function formResponse(db,c,context,data=context){
  const raw=token();await db.query("INSERT INTO help_forms(form_hash,context,expires_at) VALUES($1,$2::jsonb,now()+interval '30 minutes')",[hash(c,'form',raw),JSON.stringify(context)]);
  const response=json(data);response.headers.append('set-cookie',cookie(formName(c),raw,c,1800));return response;
 }
-async function referenceData(db){return{departments:(await db.query('SELECT id,name FROM departments WHERE active AND external_help_allowed ORDER BY sort_order,name,id LIMIT 1000')).rows,equipment:(await db.query('SELECT id,code,name FROM equipment_types WHERE active ORDER BY sort_order,name,id')).rows};}
+async function referenceData(db){return{departments:(await db.query('SELECT id,name FROM departments WHERE active AND external_help_allowed ORDER BY sort_order,name,id LIMIT 1000')).rows,equipment:(await db.query("SELECT id,code,name FROM equipment_types WHERE active AND code NOT IN ('NETWORK','BARCODE_READER') ORDER BY sort_order,name,id")).rows};}
 async function lockedForm(tx,key){assert((await tx.query('SELECT 1 FROM help_forms WHERE form_hash=$1 AND expires_at>now() FOR UPDATE',[key])).rows[0],denied());}
 async function command(db,f,body,kind,fn){v.uuid(body.command_id);const payload=createHash('sha256').update(JSON.stringify({kind,body})).digest('hex');return db.transaction(async tx=>{
  await lockedForm(tx,f.form_hash);const old=(await tx.query('SELECT * FROM help_commands WHERE form_hash=$1 AND command_id=$2',[f.form_hash,body.command_id])).rows[0];
@@ -94,8 +94,8 @@ async function createRepair(db,c,f,b,userAgent){
  const name=v.text(b.requester_name,100,{required:true}),extension=v.text(b.requester_extension,20,{required:true}),location=v.text(b.equipment_location,200,{required:true}),symptom=v.text(b.symptom,3000,{required:true}),urgent=v.bool(b.urgent??false);
  assert(/^[0-9-]{1,20}$/.test(extension),invalid('내선번호는 숫자와 하이픈으로 입력해 주세요.'));
  const computerName=v.text(b.computer_name??'',150);
- const equipmentIp=v.text(b.equipment_ip??'',45);
- assert(!equipmentIp||isIP(equipmentIp),invalid('장비 IP 형식을 확인해 주세요.'));
+ const equipmentIp=v.text(b.equipment_ip??'',45,{required:true});
+ assert(isIP(equipmentIp),invalid('장비 IP 형식을 확인해 주세요.'));
  return command(db,f,b,'REPAIR',async tx=>{const d=await active(tx,'departments',b.department_id),eq=await active(tx,'equipment_types',b.equipment_type_id);assert(d.external_help_allowed,invalid('외부 수리신청이 허용된 부서를 선택해 주세요.'));v.uuid(b.selfcare_log_id);
   const log=(await tx.query('SELECT * FROM help_selfcare WHERE id=$1 AND form_hash=$2 FOR UPDATE',[b.selfcare_log_id,f.form_hash])).rows[0];assert(log&&log.equipment_type_id===eq.id&&!log.repair_id&&log.result!=='RESOLVED',invalid('자가조치 확인 후 신청해 주세요.'));
   await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',['help-duplicate:'+d.id]);
@@ -103,7 +103,8 @@ async function createRepair(db,c,f,b,userAgent){
   const actor=await recordActor(tx,d.id),work=(await tx.query("SELECT id FROM work_types WHERE code='01' AND active FOR SHARE")).rows[0];assert(work,invalid('장애수리 업무코드를 확인해 주세요.'));
   const linked=(f.context.departments||[]).some(department=>department.id===d.id);
   const emrPc=linked&&c.helpPcMetadata?(f.context.pcs||[]).find(p=>p.code===d.code):null;
-  const pc=computerName||equipmentIp?{computer_name:computerName,ip_address:equipmentIp,source:'USER_INPUT'}:
+  const sameEmrPc=emrPc&&equipmentIp===emrPc.ip_address&&(!Object.hasOwn(b,'computer_name')||computerName===emrPc.computer_name);
+  const pc=sameEmrPc?{computer_name:emrPc.computer_name,ip_address:emrPc.ip_address,source:'UNVERIFIED_FILE'}:computerName||equipmentIp?{computer_name:computerName,ip_address:equipmentIp,source:'USER_INPUT'}:
     emrPc?{computer_name:emrPc.computer_name,ip_address:emrPc.ip_address,source:'UNVERIFIED_FILE'}:null;
   // This label is informational and never participates in access decisions.
   const channel=linked?'EMR_CONTEXT':/Android|iPhone|iPad|Mobile/i.test(userAgent)?'MOBILE_WEB':'DIRECT_WEB';

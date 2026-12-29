@@ -196,3 +196,7 @@ SQL은 [검토안](sql/ONCARE_PHASE6_DRAFT.sql)에만 있으며 자동 migration
 
 ## Executive Insight
 새 테이블·컬럼·마이그레이션 없음. 기존 업무, 코드, 사용자, 자산, 명세서·입고, 재고 테이블을 REPEATABLE READ로 조회한다. 운영 DB 연결 및 변경은 수행하지 않았다. [원본·집계 기준과 검증](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md).
+
+## 복합기대형 기준코드 추가
+
+015_large_mfp_code.sql은 equipment_types에 MFP_LARGE(복합기대형)를 ON CONFLICT DO NOTHING으로 1건 추가한다. 테이블·컬럼·기존 코드 변경은 없다. 확인된 개발 LOCAL DB에 백업 후 적용했고 기존 장비구분 15건을 보존했다. 운영 DB는 미적용이다. 수리팀 부서 등록은 기존 departments·감사·created_by·registration_source를 재사용한다.

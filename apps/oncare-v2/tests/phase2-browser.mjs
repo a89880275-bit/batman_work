@@ -36,12 +36,12 @@ export async function phase2Browser(t,f){
   });
   await t.test('UI 엑셀 다운로드·필터·새로고침·독립 브라우저',async()=>{
    const download=page.waitForEvent('download');await page.getByRole('button',{name:'엑셀 다운로드',exact:true}).click();const file=await download;assert.equal(file.suggestedFilename(),'OnCare-worklog.xlsx');if(f.screenshotDir)await file.saveAs(f.screenshotDir+'/phase2-browser-export.xlsx');
-   await page.getByRole('button',{name:'미완료 업무',exact:true}).click();await page.getByRole('cell',{name:activeText,exact:true}).waitFor();await page.reload();await page.getByRole('cell',{name:activeText,exact:true}).waitFor();
+   await page.locator('[data-kpi=pending]').click();await page.getByRole('cell',{name:activeText,exact:true}).waitFor();await page.reload();await page.getByRole('cell',{name:activeText,exact:true}).waitFor();
    const ctx=await browser.newContext(),second=await ctx.newPage();await login(second);await second.getByRole('cell',{name:activeText,exact:true}).waitFor();await ctx.close();
    if(f.screenshotDir)await page.screenshot({path:f.screenshotDir+'/phase2-worklog-pc.png',fullPage:true});
   });
   await t.test('UI 모바일 등록·미저장 확인·XSS 안전·개발예정 메뉴',async()=>{
-   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok(await page.getByRole('button',{name:'신규 웹 신청',exact:true}).isEnabled());
+   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok(await page.locator('[data-kpi=pending_web]').isEnabled());
    await page.getByRole('button',{name:'전화접수 등록',exact:true}).click();await page.getByLabel('접수 및 의뢰내용 *',{exact:true}).fill('<img src=x onerror=alert(1)>');page.once('dialog',d=>d.dismiss());await page.locator('#editor').getByRole('button',{name:'닫기',exact:true}).click();assert.ok(await page.locator('#editor').isVisible());assert.equal(await page.locator('img[src=x]').count(),0);
    if(f.screenshotDir)await page.screenshot({path:f.screenshotDir+'/phase2-register-mobile.png',fullPage:true});page.once('dialog',d=>d.accept());await page.locator('#editor').getByRole('button',{name:'닫기',exact:true}).click();assert.deepEqual(errors,[]);
   });

@@ -694,3 +694,42 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .executive .executive-table td{align-items:start;line-height:1.6}
  .executive .executive-table td>*{min-width:0}
 }
+/* Flattened MANAGER navigation and denser worklog layout. */
+.clinical-shell .sidebar-nav>.flat-nav-link{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;margin:0 0 3px;padding:8px 10px;text-align:left;border:0;background:transparent;color:#e8f0f7;border-radius:5px;font-size:14px}
+.clinical-shell .sidebar-nav>.flat-nav-link.active,.clinical-shell .sidebar-nav>.flat-nav-link:hover{background:#2c5c80;color:#fff}
+.flat-nav-link svg{flex:none;width:17px;height:17px}
+.clinical-shell.sidebar-collapsed .flat-nav-link{justify-content:center}
+.clinical-pro .content[data-workspace-area=work]{padding:12px 16px}
+.clinical-pro .content[data-workspace-area=work] .heading{margin-bottom:7px}
+.clinical-pro .content[data-workspace-area=work] .heading p{margin-block:4px}
+.clinical-pro .repair-summary{gap:9px;margin-bottom:4px}
+.clinical-pro .repair-summary button{min-height:62px;padding:9px 12px;gap:3px}
+.clinical-pro .repair-summary .kpi-value{font-size:27px}
+.clinical-pro .summary-strip{margin-bottom:5px;min-height:21px}
+.clinical-pro .worklog-layout{margin-top:0}
+.clinical-pro .content[data-workspace-area=work] .repair-search{padding:7px 10px;margin-bottom:7px}
+.clinical-pro .content[data-workspace-area=work] .search-basic{grid-template-columns:auto 120px 120px 110px minmax(110px,1fr) 58px;gap:6px;align-items:end}
+.clinical-pro .content[data-workspace-area=work] .quick-periods{flex-wrap:nowrap;margin:0;align-self:end;gap:4px}
+.clinical-pro .content[data-workspace-area=work] .quick-periods button{min-height:34px;padding:4px 7px;font-size:12px}
+.clinical-pro .content[data-workspace-area=work] .search-basic>button{min-height:36px}
+.clinical-pro .content[data-workspace-area=work] .search-basic label{gap:2px}
+.clinical-pro .content[data-workspace-area=work] .repair-table{max-height:calc(100dvh - 300px)}
+.clinical-pro .content[data-workspace-area=work] .repair-table td{height:38px;padding-block:5px}
+.clinical-pro .content[data-workspace-area=work] .repair-table[data-density=compact] td{height:33px}
+.clinical-pro .list-tools{padding:7px 12px}
+.clinical-pro .worklog-total{font-weight:600;color:#172d40;white-space:nowrap}
+.clinical-pro .pagination{padding:7px 12px}
+@media(max-width:1250px){.clinical-pro .content[data-workspace-area=work] .search-basic{grid-template-columns:120px 120px 110px minmax(100px,1fr) auto}.clinical-pro .content[data-workspace-area=work] .quick-periods{grid-column:1/-1}}
+@media(max-width:1024px){.clinical-shell.sidebar-collapsed .flat-nav-link .nav-label{display:block}.clinical-shell.sidebar-collapsed .flat-nav-link{justify-content:flex-start}}
+@media(max-width:700px){.clinical-pro .content[data-workspace-area=work] .search-basic{grid-template-columns:1fr 1fr}.clinical-pro .content[data-workspace-area=work] .quick-periods{flex-wrap:wrap}.clinical-pro .content[data-workspace-area=work] .search-basic label:nth-of-type(4){grid-column:1/-1}.clinical-pro .content[data-workspace-area=work] .search-basic input,.clinical-pro .content[data-workspace-area=work] .search-basic select,.clinical-pro .content[data-workspace-area=work] .search-basic>button{min-height:44px}.clinical-pro .content[data-workspace-area=work] .repair-table{max-height:480px}.clinical-pro .repair-summary button{min-height:60px}.clinical-pro .list-tools{flex-wrap:wrap}}
+@media(min-width:1251px){.clinical-pro .content[data-workspace-area=work] .search-basic{grid-template-columns:auto 120px 120px 110px minmax(110px,1fr) 58px auto}}
+.clinical-pro .content[data-workspace-area=work] .search-basic>details{min-width:0;margin:0;align-self:end}
+.clinical-pro .content[data-workspace-area=work] .search-basic>details>summary{display:flex;align-items:center;min-height:36px}
+.clinical-pro .content[data-workspace-area=work] .search-basic>details[open]{grid-column:1/-1}
+/* Keep the flat navigation vertical, including the legacy mobile nav rules. */
+.clinical-shell .sidebar-nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px}
+/* Monthly mode adds Sunday while retaining the existing weekly report layout. */
+.weekly-controls>[hidden]{display:none!important}
+.weekly-report[data-mode=month] .weekly-bars.daily{grid-template-columns:repeat(7,minmax(0,1fr))}
+.weekly-report[data-mode=month] .weekly-table table{min-width:750px}
+@media print{.weekly-report[data-mode=month] .weekly-table table{min-width:0}}

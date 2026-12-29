@@ -43,7 +43,7 @@ browserTest('PC·모바일·역할별 실제 브라우저와 DB 공유·새로�
   });
   await t.test('담당자에게 관리자 메뉴·가짜 업무 수치를 제공하지 않음',async()=>{
     const context=await browser.newContext(),page=await context.newPage();await signIn(page,f.credentials[1]);await page.getByRole('heading',{name:'전체 업무일지'}).waitFor();
-    assert.equal(await page.getByRole('button',{name:'사용자 관리',exact:true}).count(),0);assert.ok(await page.getByRole('button',{name:'신규 웹 신청',exact:true}).isEnabled());await context.close();
+    assert.equal(await page.getByRole('button',{name:'사용자 관리',exact:true}).count(),0);assert.ok(await page.locator('[data-kpi=pending_web]').isEnabled());assert.equal(await page.locator('.sidebar').getByRole('button',{name:'부서 관리',exact:true}).count(),1);await context.close();
   });
   await t.test('부서 모바일 화면·부서 자동표시·초기 사진/관리자 메뉴 없음',async()=>{
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage();await signIn(page,f.credentials[3]);

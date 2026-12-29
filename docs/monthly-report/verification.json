@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-12-29T04:42:06.574Z",
+  "tests": {
+    "tests": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build": {
+    "files": 386,
+    "sourceMatches": true
+  },
+  "DBChanged": false,
+  "githubPushed": false,
+  "deployed": false,
+  "sourceSHA256": {
+    "public/weekly-report.js": "aa9e1e1c2f73047d44d92840bbf223448af5958fe30e9a7ed1c44f31b3b4e6c1",
+    "public/clinical.css": "a6e8ffeb37051a1382b23abf61def59105474e658267c38f5227c0830effbb4b",
+    "src/weekly-report.mjs": "473f31cefffc3e3334ce0b51c46e32860700208d1a9f367e98a3770102b21845",
+    "src/weekly-report-export.mjs": "cec7f04c4e8934bd90b317ec2f91e3ed5ac679d9dc839099ce87e4f690a4816f"
+  }
+}

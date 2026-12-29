@@ -45,7 +45,7 @@ test('HELP plain key contract, anonymous submission and existing authentication 
  });
  await t.test('anonymous selfcare, submission, idempotency, manager notification and phone work unchanged',async()=>{
   const r=await request('/help/selfcare-results','POST',{command_id:randomUUID(),equipment_type_id:eq.id,result:'NO_GUIDE'});assert.equal(r.status,201,JSON.stringify(r.error));log=r.data.id;
-  formBody={command_id:randomUUID(),department_id:d.id,equipment_type_id:eq.id,requester_name:'가상 검수자',requester_extension:'8750',equipment_location:'가상 검증실',symptom:'가상 화면 꺼짐',selfcare_log_id:log};
+  formBody={equipment_ip:'192.0.2.10',command_id:randomUUID(),department_id:d.id,equipment_type_id:eq.id,requester_name:'가상 검수자',requester_extension:'8750',equipment_location:'가상 검증실',symptom:'가상 화면 꺼짐',selfcare_log_id:log};
   const result=await request('/help/repairs','POST',formBody);assert.equal(result.status,201,JSON.stringify(result.error));assert.deepEqual(Object.keys(result.data).sort(),['repair_no','requested_at']);assert.equal((await request('/help/repairs','POST',formBody)).data.repair_no,result.data.repair_no);
   assert.equal((await request('/help/repairs','POST',{...formBody,symptom:'different'})).status,409);
   const row=(await f.db.query('SELECT * FROM repair_requests WHERE repair_no=$1',[result.data.repair_no])).rows[0];assert.equal(row.status,'REQUESTED');assert.equal(row.help_entry_channel,'EMR_CONTEXT');assert.equal(row.request_source,'WEB');assert.equal(row.portal_auth_method,'ANONYMOUS_HELP');assert.equal(row.request_pc_snapshot.source,'UNVERIFIED_FILE');assert.equal(row.requester_extension,'8750');
@@ -79,4 +79,13 @@ test('HELP plain key contract, anonymous submission and existing authentication 
   for(let i=0;i<61;i++)await request('/help/context','POST',{deptInfo:''},{ip:'192.0.2.88'});assert.equal((await request('/help/context','POST',{deptInfo:info},{ip:'192.0.2.88'})).status,429);
   const broken=createApplication({config,db:{query(){throw Error('secret-test-only');}}});const r=await broken.handle(new Request(config.origin+'/api/v1/help/context',{method:'POST',body:'{}'}),{clientIp:'192.0.2.10'});assert.equal(r.status,500);assert(!(await r.text()).includes('secret-test-only'));
  });
+ await t.test('explicitly cleared optional PC name is not silently restored from EMR reference',async()=>{
+  const old=config.helpPcMetadata;config.helpPcMetadata=true;try{
+   const issued=await request('/help/context','POST',{deptInfo:info});assert.equal(issued.status,200);assert.equal((await request('/help/context/consume','POST',{context_key:issued.text})).status,200);
+   const selfcare=await request('/help/selfcare-results','POST',{command_id:randomUUID(),equipment_type_id:eq.id,result:'NO_GUIDE'});assert.equal(selfcare.status,201);
+   const r=await request('/help/repairs','POST',{...formBody,command_id:randomUUID(),selfcare_log_id:selfcare.data.id,computer_name:'',equipment_ip:'192.0.2.10',symptom:'가상 PC명 삭제 유지'});assert.equal(r.status,201,JSON.stringify(r.error));
+   const row=(await f.db.query('SELECT request_pc_snapshot FROM repair_requests WHERE repair_no=$1',[r.data.repair_no])).rows[0];assert.equal(row.request_pc_snapshot.computer_name,'');assert.equal(row.request_pc_snapshot.source,'USER_INPUT');
+  }finally{config.helpPcMetadata=old;}
+ });
+
 });

@@ -450,3 +450,13 @@ EMR 세션 교환 API는 신설 제안 단계. 기존 현장 쓰기 API는 EMR_V
 GET /api/v1/executive/overview, ADMIN·MANAGER_VIEWER 조회 허용. period=today|week|previous-week|month|previous-month|year|custom, custom은 from/to 필수(YYYY-MM-DD, 최대5년). 응답 data: period, kpi, dataAvailability, attention, overdue, trend, equipment, departments, repairCount, staff, historical, assets, purchase, inspection, inventory, deferred. KST 기간·현재 기준지표·원본별 집계 범위를 분리한다. 익명401, 다른 역할403, 변경메서드403. 과거 9단계 분석 API 제안과 별도로 실제 구현된 경로다.
 
 [구현·필터·검증 상세](ONCARE_EXECUTIVE_INSIGHT_EX03_EX10_REPORT.md). 기존 쓰기 API, HELP/Delphi 규격은 유지. DB·환경변수 변경 없음.
+
+## HELP·MANAGER 실무 화면 후속 변경
+
+수리팀 TECHNICIAN은 기존 GET/POST /api/v1/admin/departments로 부서 목록·신규 등록을 사용할 수 있다. 부서코드 미입력 시 LOCAL_ 접두사 고유 코드를 발급하고 STAFF_REGISTERED 출처 및 등록자·감사를 기록한다. PATCH 기존 부서, 외부 조회 계정 설정, 사용자·다른 시스템 기준정보는 기존 ADMIN 전용이다. HELP의 비로그인 부서 직접 등록 API는 추가하지 않았다.
+
+POST /api/v1/help/repairs의 equipment_ip는 필수 IPv4/IPv6. 부트스트랩 장비 선택에서 NETWORK·BARCODE_READER를 제외하고 기존 코드·이력은 유지한다. 복합기대형은 MFP_LARGE 기준코드로 연결한다. [구현·검증](ONCARE_HELP_MANAGER_COMPACT_UI_REPORT.md).
+
+## 업무보고 월간 조회
+
+GET /api/v1/reports/weekly-work?month=YYYY-MM. 기존 인증·권한 유지, week/date와 동시 지정422. 월1일~말일 KST, 일요일 포함, 월~일 요일별 합산. period.mode=month, period.month,7개요일 days. 같은 응답으로 월간 Excel 생성. 주간 호출·월~토 양식은 유지한다. [구현·검증](ONCARE_MONTHLY_REPORT_LOOKUP.md).

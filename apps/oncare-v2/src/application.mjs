@@ -200,6 +200,10 @@ export function createApplication({config=loadConfig(),db=createDatabase(config)
         }
         throw store.notFound();
       }
+      if(actor.user_type==='TECHNICIAN'&&route==='/api/v1/admin/departments'){
+        if(request.method==='GET')return respond(await store.listRecords(db,actor,'departments',v.pageParams(url),true));
+        if(request.method==='POST')return respond(await store.saveRecord(db,actor,'departments',null,body,correlationId),201);
+      }
       if (route.startsWith('/api/v1/admin/')) assert(actor.user_type==='ADMIN',denied());
       const params=v.pageParams(url), method=request.method;
       if (method==='GET'&&route==='/api/v1/health') return respond({status:'ok',app_env:config.appEnv,server_time:new Date().toISOString()});

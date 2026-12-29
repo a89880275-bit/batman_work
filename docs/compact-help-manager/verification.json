@@ -1,0 +1,41 @@
+{
+  "verifiedAt": "2026-12-29T04:14:07.121Z",
+  "branch": "feature/help-manager-compact-ui",
+  "test": {
+    "tests": 529,
+    "passed": 529,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "duration_ms": 317887.6053
+  },
+  "build": {
+    "status": "passed",
+    "files": 386,
+    "productionPackages": 14,
+    "sourceMatches": true
+  },
+  "developmentDB": {
+    "developmentVerified": true,
+    "environment": "LOCAL",
+    "applied": [
+      "015_large_mfp_code.sql"
+    ],
+    "existingEquipmentPreserved": 15,
+    "largeMfpCount": 1
+  },
+  "productionDBChanged": false,
+  "environmentVariablesChanged": false,
+  "githubPushed": false,
+  "deployed": false,
+  "sourceSHA256": {
+    "public/app.js": "347516c6baa1786a2001ddedebaa19fc5cecaecf5bed0d739a208c6829b4afdf",
+    "public/clinical-ui.js": "b41a0d5d46fc53c5d2da97049bd7a30481016b7f4cf3f945e8f5d6aa90802aa4",
+    "public/clinical.css": "8877763b57b3860ef1d7c6aabca5779248d9e623754427ed9f9fe76ce151728d",
+    "public/help.js": "c5831e89223ed2116aa99d61a31d79b0415c012b470397af8cf071d7bcee4582",
+    "public/repairs.js": "dddbd2209ecb6c656b2d4e1c3e27047a86d968ae403226a2b80475407db4fefa",
+    "src/application.mjs": "4964235750cf61fb498295d4362193c374a3f5b7c93cb84ac788972c1042c4fd",
+    "src/store.mjs": "c06ee62164b8a80c2a4d16262000a98ff8eec842d2db70e7768666ddc220ee97",
+    "src/help-context.mjs": "d0d03ad91548000e7785a9c87cecc8266a65fe8f3a23e32b97377370dbfafa0c"
+  }
+}

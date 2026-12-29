@@ -41,7 +41,7 @@ test('weekly report API and workbook from the same grouped snapshot',async t=>{
     snapshot=result.data;
     assert.deepEqual(snapshot.totals,{days:[3,3,2,2,2,3],total:15,completed:7,pending:8});
     assert.equal(snapshot.completionRate,46.7);
-    assert.equal(snapshot.rows.length,14);
+    assert.equal(snapshot.rows.length,Number((await f.db.query('SELECT count(*) n FROM equipment_types')).rows[0].n)+1);
     assert.equal(snapshot.rows.find(row=>row.name==='구형 장비').total,1);
     assert.equal(snapshot.rows.find(row=>row.name==='미분류').total,1);
     assert.equal(snapshot.rows.reduce((sum,row)=>sum+row.total,0),snapshot.totals.total);
