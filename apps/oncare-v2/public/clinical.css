@@ -543,7 +543,7 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .weekly-charts { grid-template-columns: minmax(0,1fr); }
  .weekly-bars.daily .weekly-track { height: 100px; }
 }
-@page oncare-weekly { size: A4 landscape; margin: 9mm; }
+@page oncare-weekly { size: A4 portrait; margin: 9mm; }
 @media print {
  html:has(.weekly-report),body:has(.weekly-report),body:has(.weekly-report) #app { background: white; min-height: 0; }
  body:has(.weekly-report) .clinical-shell { min-height: 0; background: white; }
@@ -756,18 +756,18 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
  .clinical-pro .content[data-workspace-area=work] .repair-table{max-height:none;overflow-y:clip}
 }
 @media screen and (min-width:1101px) and (max-width:1599px) and (min-height:650px){.clinical-pro .content[data-workspace-area=work] .worklog-layout.detail-open .worklog-detail{top:76px;max-height:calc(100dvh - 95px)}}
-/* Amber treatment for new repair requests; existing reminder/assignment styles stay intact. */
-.notification-toast.new-web{background:#FFF4DB;border-color:#D99B27;border-left-color:#D99B27;color:#172D40;box-shadow:0 4px 16px #66360024}
-.notification-toast.new-web .notification-toast-heading{background:#FCD778;color:#663600;padding:10px;border-radius:6px}
-.notification-toast.new-web .notification-toast-heading>strong{font-size:15px}
-.notification-toast.new-web .notification-toast-heading>span{font-weight:700}
-.notification-toast.new-web .notification-toast-symptom{background:#FFFBF0;border:1px solid #D99B27;border-radius:6px;padding:9px 10px;margin-block:10px;line-height:1.6}
-.notification-toast.new-web .actions button{background:#FFFBF0;border-color:#A86D12;color:#663600}
-.notification-toast.new-web .actions button.primary{background:#8A4B08;border-color:#8A4B08;color:#FFFFFF;font-weight:700}
-.notification-toast.new-web .actions button.primary:hover{background:#6F3C06;border-color:#6F3C06}
-.notification-toast.new-web:hover,.notification-toast.new-web:focus-within{border-color:#A86D12}
-.notification-toast.new-web.urgent,.notification-toast.new-web.urgent:hover,.notification-toast.new-web.urgent:focus-within{border-left-color:#B91C1C}
-.notification-toast.new-web :is(button,a):focus-visible{outline:2px solid #663600;outline-offset:3px}
+/* Amber treatment for all repair notification popups, including assignments and reminders. */
+.notification-toasts .notification-toast{background:#FFF4DB;border-color:#D99B27;border-left-color:#D99B27;color:#172D40;box-shadow:0 4px 16px #66360024}
+.notification-toasts .notification-toast .notification-toast-heading{background:#FCD778;color:#663600;padding:10px;border-radius:6px}
+.notification-toasts .notification-toast .notification-toast-heading>strong{font-size:15px}
+.notification-toasts .notification-toast .notification-toast-heading>span{font-weight:700}
+.notification-toasts .notification-toast .notification-toast-symptom{background:#FFFBF0;border:1px solid #D99B27;border-radius:6px;padding:9px 10px;margin-block:10px;line-height:1.6}
+.notification-toasts .notification-toast .actions button{background:#FFFBF0;border-color:#A86D12;color:#663600}
+.notification-toasts .notification-toast .actions button.primary{background:#8A4B08;border-color:#8A4B08;color:#FFFFFF;font-weight:700}
+.notification-toasts .notification-toast .actions button.primary:hover{background:#6F3C06;border-color:#6F3C06}
+.notification-toasts .notification-toast:hover,.notification-toasts .notification-toast:focus-within{border-color:#A86D12}
+.notification-toasts .notification-toast.urgent,.notification-toasts .notification-toast.urgent:hover,.notification-toasts .notification-toast.urgent:focus-within{border-left-color:#B91C1C}
+.notification-toasts .notification-toast :is(button,a):focus-visible{outline:2px solid #663600;outline-offset:3px}
 /* Clinical Blue: row-selected worklog detail panel. */
 .clinical-pro .worklog-detail{background:#EFF6FF;border-color:#6FA9D1;box-shadow:0 4px 16px #15334B18}
 .clinical-pro .worklog-detail .detail-head{background:#17669D;color:#FFFFFF;border-bottom:1px solid #125580}
@@ -789,5 +789,48 @@ dialog{border-color:var(--cw-line);border-radius:8px;color:var(--cw-ink)}.dialog
 .clinical-pro .weekly-departments tfoot{background:#E1EEFA;font-weight:700}
 @media print{.clinical-pro .weekly-departments{margin-top:7px;break-inside:auto}.weekly-departments h2{break-after:avoid}.weekly-departments thead{display:table-header-group}.weekly-departments tr{break-inside:avoid}}
 @media print{.clinical-pro .content[data-workspace-area=reports] .weekly-departments table :is(th,td){position:static;height:auto;padding:1px 4px;line-height:1.15;font-size:8pt}.weekly-departments .weekly-note{margin:2px 0}.weekly-departments tfoot{display:table-row-group}}
-/* Preserve the original report layout; department statistics print as an appendix. */
-@media print{.clinical-pro .weekly-departments{break-before:page}}
+/* Department statistics follow the main report without a forced page break. */
+@media print{.clinical-pro .weekly-departments{break-before:auto}}
+/* List context stays inline; no separate pending-mode notice row. */
+.clinical-pro .list-tools .worklog-list-caption{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;flex:1;min-width:150px}
+.clinical-pro .worklog-list-caption>strong{font-size:12px;white-space:nowrap}
+.clinical-pro .worklog-list-hint{font-size:12px;color:#526578;line-height:1.4}
+.clinical-pro .worklog-panel>.list-tools{flex-wrap:wrap}
+.clinical-pro .quick-periods .worklog-show-all{color:#125580;border-color:#6FA9D1;background:#E1EEFA;font-weight:700}
+.clinical-pro .worklog-list-caption .active-filters{padding:0;gap:4px;min-width:0}
+.clinical-pro .worklog-list-caption .filter-chip{font-size:11px;padding:2px 5px;line-height:1.4;overflow-wrap:anywhere}
+.weekly-period .weekly-status-note{margin:0;flex:1 1 360px;line-height:1.5}
+.weekly-period>strong{white-space:nowrap}
+.weekly-period{margin-bottom:8px}
+@media print{.weekly-period{margin-bottom:5px}.weekly-period .weekly-status-note{margin:0;flex-basis:320px}}
+/* Executive occurrence/completion grouped column chart, no extra chart library. */
+.executive-grid>.executive-trend-card{grid-column:1/-1}
+.executive-chart-legend{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:14px;margin-bottom:12px}
+.executive-chart-legend>.occurred::before,.executive-chart-legend>.completed::before{content:'';display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:#17669D}
+.executive-chart-legend>.completed::before{background:#16836B}
+.executive-chart-scroll{overflow-x:auto;max-width:100%;padding:4px 2px 2px}
+.executive-chart-canvas{display:grid;grid-template-columns:44px minmax(0,1fr);min-width:740px}
+.executive-chart-y{height:240px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;padding-right:10px;color:#526578;font-size:12px}
+.executive-chart-columns{display:grid;grid-template-columns:repeat(var(--chart-columns),minmax(0,1fr));gap:5px;min-width:0}
+.executive-chart-day{min-width:0;text-align:center}
+.executive-chart-pair{height:240px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #8BA5BA;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#DFE8F0 calc(25% - 1px),#DFE8F0 25%)}
+.executive-chart-pair.future{background:#F4F7FB}
+.executive-column{display:block;width:35%;max-width:24px;background:#17669D;border-radius:3px 3px 0 0}
+.executive-column.completed{background:#16836B}
+.executive-chart-pair:hover,.executive-chart-pair:focus-visible{outline:2px solid #17669D;outline-offset:1px;background-color:#E1EEFA}
+.executive-chart-date{display:block;margin-top:7px;font-size:12px;color:#334155;overflow-wrap:anywhere}
+.executive .executive-chart-axis{font-size:14px;margin:8px 0 0;text-align:center;color:#526578}
+@media print{.executive-chart-scroll{overflow:visible}.executive-chart-canvas{min-width:0}.executive-chart-pair,.executive-chart-y{height:160px}.executive-chart-columns{gap:3px}}
+/* Dashboard order: trend, full-width overdue list, paired breakdown charts. */
+.executive-grid.executive-main-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.executive-main-grid>.executive-overdue-card{grid-column:1/-1}
+.executive-overdue-card .executive-table{width:100%}
+.executive-overdue-card .executive-table p{white-space:pre-wrap}
+@media(min-width:651px){
+ .executive-overdue-card .executive-table th:nth-child(1){width:20%}
+ .executive-overdue-card .executive-table th:nth-child(2){width:46%}
+ .executive-overdue-card .executive-table th:nth-child(3){width:11%}
+ .executive-overdue-card .executive-table th:nth-child(4){width:15%}
+ .executive-overdue-card .executive-table th:nth-child(5){width:8%}
+}
+@media(max-width:650px){.executive-grid.executive-main-grid{grid-template-columns:minmax(0,1fr)}}

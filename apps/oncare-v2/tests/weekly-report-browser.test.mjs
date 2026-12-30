@@ -10,7 +10,7 @@ import {client} from './helpers.mjs';
 import {createLocalServer} from '../src/server.mjs';
 import {clickWorkspaceMenu} from './clinical-navigation.mjs';
 
-test('weekly report Edge navigation, snapshot Excel and landscape A4 print',async t=>{
+test('weekly report Edge navigation, snapshot Excel and portrait A4 print',async t=>{
   const f=await weeklyFixture(),server=createLocalServer(f.application);
   const output=fileURLToPath(new URL('../.local/weekly-report/',import.meta.url));
   await mkdir(output,{recursive:true});
@@ -31,6 +31,8 @@ test('weekly report Edge navigation, snapshot Excel and landscape A4 print',asyn
     await page.getByRole('button',{name:'로그인',exact:true}).click();
     await clickWorkspaceMenu(page,'주간 업무보고');
     await page.locator('.weekly-period').waitFor();
+    assert.equal(await page.locator('.weekly-period .weekly-status-note').count(),1);
+    assert.equal(await page.locator('.weekly-output').evaluate(e=>[...e.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()==='null')),false);
 
     const choose=async value=>{
       const response=page.waitForResponse(r=>r.url().includes('/api/v1/reports/weekly-work?date='+value));
@@ -87,8 +89,9 @@ test('weekly report Edge navigation, snapshot Excel and landscape A4 print',asyn
       await page.getByRole('heading',{name:'장비별 업무 발생현황',exact:true}).waitFor();
       const options={preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false};
       const pageCount=pdf=>Array.from(pdf.toString('latin1').matchAll(/\/Type\s*\/Page\b/g)).length;
-      const standard=await page.pdf({...options,path:join(output,'weekly-a4-landscape.pdf')});
-      assert.equal(pageCount(standard),2); // Original report + department appendix.
+      const standard=await page.pdf({...options,path:join(output,'weekly-a4-portrait.pdf')});
+      assert.equal(pageCount(standard),1); // Portrait report includes department statistics.
+      const media=standard.toString('latin1').match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);assert(media);assert(Number(media[1])<Number(media[2]));
       assert.equal(await page.locator('.weekly-departments tbody td').first().innerText(),'15');
       await page.emulateMedia({media:'screen'});
       await f.db.query(`INSERT INTO equipment_types(code,name,sort_order)

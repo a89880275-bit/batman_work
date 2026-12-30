@@ -42,7 +42,7 @@ export function exportWeeklyReport(report) {
     '<sheetData>'+sheetData+'</sheetData><mergeCells count="5"><mergeCell ref="A1:'+lastColumn+'1"/><mergeCell ref="B2:'+lastColumn+'2"/>'+
     '<mergeCell ref="B3:'+lastColumn+'3"/><mergeCell ref="B4:'+lastColumn+'4"/><mergeCell ref="B'+criteriaRow+':'+lastColumn+criteriaRow+'"/></mergeCells>'+
     '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'+
-    '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
   const styles=head+'<styleSheet xmlns="'+main+'">'+
     '<numFmts count="1"><numFmt numFmtId="165" formatCode="0.0"/></numFmts>'+
     '<fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/><color rgb="FFFFFFFF"/></font></fonts>'+

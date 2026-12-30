@@ -75,14 +75,22 @@ export async function renderExecutive(content,h){
    link('장기 미완료 '+a.overdue+'건 · '+a.longDays+'일 이상','repairs-pending',{long_pending:'true'}),
    link('입고 검수 초안 '+a.inspectionWaiting+'건','purchases',{receipt_status:'DRAFT',status:'REGISTERED'}),
    link('안전재고 미달 '+d.inventory.shortage_items+'종','inventory',{shortage:'true',active_only:'true'}));
-  const largest=Math.max(1,...d.trend.rows.flatMap(r=>[r.occurred,r.completed]));
-  const trend=n('ul',{class:'executive-trend','aria-label':'발생일 기준 발생과 완료일 기준 완료 추이'},...d.trend.rows.map(r=>{
-   const item=n('li',{},n('span',{},r.start+(r.end!==r.start?' ~ '+r.end:'')));
-   for(const[key,label]of[['occurred','발생'],['completed','실제 완료']]){
-    const value=n('i',{class:key});value.style.width=(r[key]/largest*100)+'%';
-    item.append(n('div',{class:'executive-trend-row'},n('span',{},label),n('div',{class:'executive-track'},value),n('b',{},number.format(r[key]))));
-   }return item;
-  }));
+  const chartRows=executiveChartRows(d.trend,p);
+  const tickStep=Math.max(1,Math.ceil(Math.max(0,...chartRows.flatMap(r=>[r.occurred,r.completed]))/4)),maximum=tickStep*4;
+  const yAxis=n('div',{class:'executive-chart-y','aria-label':'건수 눈금'},...[4,3,2,1,0].map(i=>n('span',{},number.format(i*tickStep))));
+  const columns=n('div',{class:'executive-chart-columns'});columns.style.setProperty('--chart-columns',chartRows.length||1);
+  for(const r of chartRows){
+   const caption=d.trend.unit==='day'?(p.start.slice(0,7)===p.end.slice(0,7)?String(Number(r.start.slice(8))):r.start.slice(5)):d.trend.unit==='month'?r.start.slice(0,7):r.start.slice(5);
+   const description=r.start+(r.future?' · 집계 전':' · 발생 '+r.occurred+'건 · 완료 '+r.completed+'건');
+   const pair=n('div',{class:'executive-chart-pair'+(r.future?' future':''),tabindex:0,role:'img','aria-label':description,title:description});
+   for(const key of ['occurred','completed']){const bar=n('i',{class:'executive-column '+key,'data-count':r[key],'aria-hidden':'true'});bar.style.height=(r[key]/maximum*100)+'%';pair.append(bar);}
+   columns.append(n('div',{class:'executive-chart-day'},pair,n('span',{class:'executive-chart-date'},caption)));
+  }
+  const trend=n('div',{class:'executive-column-chart'},n('div',{class:'executive-chart-legend'},n('span',{class:'occurred'},'발생 건수'),n('span',{class:'completed'},'완료 건수'),n('span',{},'단위: 건')),
+   n('div',{class:'executive-chart-scroll',tabindex:0,role:'region','aria-label':'업무 발생 및 완료 막대그래프'},n('div',{class:'executive-chart-canvas'},yAxis,columns)),
+   n('p',{class:'executive-chart-axis'},d.trend.unit==='day'?'일자 (일)':'조회기간'));
+  const trendCard=card(({day:'일별',week:'주별',month:'월별'})[d.trend.unit]+' 업무 추이','발생일과 실제 완료일을 각각 집계 · '+(p.excludeSunday?'월~토':'일요일 포함')+' · 막대에 마우스를 올리거나 키보드로 선택하면 건수를 확인할 수 있습니다.',trend);
+  trendCard.classList.add('executive-trend-card');
   const ranking=(rows,kind)=>n('ul',{class:'executive-ranking'},...rows.map(r=>{
    const max=Math.max(1,...rows.map(x=>x.count)),bar=n('i',{});bar.style.width=(r.count/max*100)+'%';
    return n('li',{},link(r.name||'미분류','repairs',workFilters({work_kind:'REPAIR',...(r.id?{[kind==='equipment'?'equipment_type_id':'department_id']:r.id}:kind==='equipment'?{equipment_type_id:'unclassified'}:{})})),
@@ -101,11 +109,13 @@ export async function renderExecutive(content,h){
    link('보관·회수 '+d.assets.stored+'대','equipment',{status_group:'storage'}));
   const purchases=n('dl',{class:'executive-facts'},n('dt',{},'기간 등록확정 명세서'),n('dd',{},link(d.purchase.documents+'건','purchases',{from:p.start,to:p.end,status:'REGISTERED'})),n('dt',{},'부가세 포함 구매금액'),n('dd',{},money(d.purchase.amount)+'원'),n('dt',{},'기간 확정 입고'),n('dd',{},link(d.inspection.completed+'건 · 관련 명세서','purchases',{received_from:p.start,received_to:p.end,receipt_status:'CONFIRMED',status:'REGISTERED'})));
   const stock=n('dl',{class:'executive-facts'},n('dt',{},'현재 관리 품목'),n('dd',{},link(d.inventory.managed_items+'종','inventory',{active_only:'true'})),n('dt',{},'안전재고 미달'),n('dd',{},link(d.inventory.shortage_items+'종 · '+d.inventory.shortage_positions+'개 위치 조합','inventory',{shortage:'true',active_only:'true'})),n('dt',{},'안전재고 미설정'),n('dd',{},d.inventory.unconfigured_items+'종'));
+  const overdueCard=card('장기 미완료 업무','현재 미완료 · '+a.longDays+'일 이상 · 먼저 발생한 8건',overdue,link('전체 장기 미완료 보기','repairs-pending',{long_pending:'true'}));
+  overdueCard.classList.add('executive-overdue-card');
   body.replaceChildren(kpis,n('div',{class:'executive-section-heading'},n('h2',{},'현재 관리 필요사항'),n('p',{},'선택기간과 별개로 전체 업무를 조회하며, 항목끼리 중복될 수 있습니다.')),attentions,
-   n('div',{class:'executive-grid'},
-    card(({day:'일별',week:'주별',month:'월별'})[d.trend.unit]+' 업무 추이','발생일과 실제 완료일을 각각 집계 · '+(p.excludeSunday?'월~토':'일요일 포함'),trend),
+   n('div',{class:'executive-grid executive-main-grid'},
+    trendCard,
+    overdueCard,
     card('장비구분별 장애 수리','REPAIR 업무 '+d.repairCount+'건 · 외부수리 별도',d.equipment.length?ranking(d.equipment,'equipment'):n('p',{class:'muted'},'조회기간의 장애 수리 업무가 없습니다.')),
-    card('장기 미완료 업무','현재 미완료 · '+a.longDays+'일 이상 · 먼저 발생한 8건',overdue,link('전체 장기 미완료 보기','repairs-pending',{long_pending:'true'})),
     card('부서별 장애 현황','장애 수리 건수 상위 5개 부서',d.departments.length?ranking(d.departments,'department'):n('p',{class:'muted'},'조회기간의 장애 수리 업무가 없습니다.'))),
    card('담당자별 업무현황','업무분배·지원용 · 이름순 · 현재 담당 중은 기간과 별개',staff,n('p',{class:'muted'},'기간 업무 중 미지정 '+d.historical.unassigned+'건, 과거 담당·현재 팀장·임원 계정 '+d.historical.former_staff+'건은 개인 행에서 제외하고 이력을 보존합니다.')),
    n('div',{class:'executive-grid three'},
@@ -115,9 +125,16 @@ export async function renderExecutive(content,h){
    card('기간 입출고','품목·단위별 원장 집계 · 최대 20품목 · 취소는 기존 역거래 반영',
     table(['품목','단위','입고','출고'],d.inventory.movements.map(r=>[r.code+' · '+r.name,r.unit,money(r.incoming),money(r.outgoing)])),
     link(d.inventory.hasMore?'전체 품목의 기간 수불부 보기':'기간 수불부 조회','inventory',{view:'period',from:p.start,to:p.end})),
-   card('주간 업무보고 B안','월요일~토요일 · 기존 Excel·A4 가로 인쇄 양식',link('주간 업무보고 열기','weekly-work')),
+   card('주간 업무보고 B안','월요일~토요일 · 기존 Excel·A4 세로 인쇄 양식',link('주간 업무보고 열기','weekly-work')),
    n('p',{class:'executive-footnote'},'자료 없음·미설정은 실제 0과 구분합니다. 상세 목록은 이동 시점에 다시 조회되어 수치가 달라질 수 있습니다.'));
  }
  await load();
 }
 
+
+export function executiveChartRows(trend,period){
+ if(trend.unit!=='day'||!['month','previous-month'].includes(period.mode))return trend.rows;
+ const existing=new Map(trend.rows.map(row=>[row.start,row])),rows=[];
+ for(let ms=Date.parse(period.start+'T00:00:00Z');ms<=Date.parse(period.end+'T00:00:00Z');ms+=86400000){const day=new Date(ms).toISOString().slice(0,10);rows.push(existing.get(day)||{start:day,end:day,occurred:0,completed:0,future:day>period.today});}
+ return rows;
+}

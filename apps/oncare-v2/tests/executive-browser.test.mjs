@@ -36,6 +36,9 @@ import {clickWorkspaceMenu} from './clinical-navigation.mjs';
   await t.test('viewer starts on exclusive dashboard; source totals and no operational polling',async()=>{
    assert.deepEqual(await page.locator('.executive-kpi strong').allTextContents(),['15건','7건','8건','46.7%','0건','+1400.0%']);
    assert.equal(requests.filter(r=>r.includes('/executive/overview?')).length,2);
+   assert.equal(await page.locator('.executive-chart-pair').count(),6);assert.deepEqual(await page.locator('.executive-chart-date').allTextContents(),['14','15','16','17','18','19']);
+   assert.equal(await page.locator('.executive-column.occurred').evaluateAll(xs=>xs.reduce((sum,x)=>sum+Number(x.dataset.count),0)),15);assert.equal(await page.locator('.executive-column.completed').evaluateAll(xs=>xs.reduce((sum,x)=>sum+Number(x.dataset.count),0)),0);
+   assert.match(await page.locator('.executive-chart-legend').innerText(),/발생 건수/);assert.match(await page.locator('.executive-chart-legend').innerText(),/완료 건수/);
    assert.equal(requests.filter(r=>r.includes('/notifications/')).length,0);
    assert.equal(await page.getByRole('button',{name:'통합 업무등록',exact:true}).count(),0);
    assert.match(await page.locator('.topbar').innerText(),/팀장·임원/);
@@ -45,6 +48,7 @@ import {clickWorkspaceMenu} from './clinical-navigation.mjs';
     await page.setViewportSize({width:w,height:h});
     const dim=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,small:[...document.querySelectorAll('.executive p,.executive td,.executive button')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<14).length}));
     assert.ok(dim.scroll<=dim.client+1,JSON.stringify({w,...dim}));assert.equal(dim.small,0,JSON.stringify(await page.locator('.executive').evaluate(e=>[...e.querySelectorAll('p,td,button')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<14).map(e=>[e.textContent,getComputedStyle(e).fontSize]))));
+    if(w>=768){const layout=await page.locator('.executive-main-grid').evaluate(e=>[...e.children].map(c=>({title:c.querySelector('h2').textContent,y:c.getBoundingClientRect().y,width:c.getBoundingClientRect().width})));assert.deepEqual(layout.map(x=>x.title),['일별 업무 추이','장기 미완료 업무','장비구분별 장애 수리','부서별 장애 현황']);assert.ok(Math.abs(layout[0].width-layout[1].width)<2);assert.ok(layout[1].y>layout[0].y);assert.ok(Math.abs(layout[2].y-layout[3].y)<2);const cells=await page.locator('.executive-overdue-card thead th').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().width));assert.ok(cells[1]>cells[0]*2);}
     if(w<=390){const clipped=await page.locator('.executive-table td').evaluateAll(cells=>cells.filter(td=>[...td.children].some(child=>child.getBoundingClientRect().bottom>td.getBoundingClientRect().bottom+1)).length);assert.equal(clipped,0,'mobile card content must fit its cell');}
     if(w===1920||w===390||w===768)await page.screenshot({path:output+'implemented-'+w+'.png',fullPage:true});
    }

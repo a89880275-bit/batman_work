@@ -37,8 +37,8 @@ function reportBody(n,report) {
   return [
     n('div',{class:'weekly-period'},
       n('strong',{},period.start+' ~ '+period.end),
-      period.inProgress?n('span',{class:'weekly-live'},monthly?'진행 중인 월간보고':'진행 중인 주간보고'):null),
-    n('p',{class:'weekly-note'},'완료·미완료는 조회 시점의 현재 상태입니다. 같은 기간을 다시 조회해도 처리실적이 달라질 수 있습니다.'),
+      period.inProgress?n('span',{class:'weekly-live'},monthly?'진행 중인 월간보고':'진행 중인 주간보고'):null,
+      n('p',{class:'weekly-note weekly-status-note'},'완료·미완료는 조회 시점의 현재 상태입니다. 같은 기간을 다시 조회해도 처리실적이 달라질 수 있습니다.')),
     monthly?n('p',{class:'weekly-note'},'선택한 달의 1일~말일 전체 업무를 월~일 요일별로 합산합니다. 일요일도 포함합니다.'):null,
     kpis,
     n('section',{class:'panel weekly-table'},n('h2',{},'장비별·요일별 집계'),
@@ -87,7 +87,7 @@ export async function renderWeeklyReport(content,{node:n,button:b,field,api}) {
   const request=++run;controller?.abort();controller=new AbortController();
   for(const action of [excel,print,pdf,previous,next])action.disabled=true;
   output.setAttribute('aria-busy','true');status.textContent='업무보고를 불러오는 중입니다.';
-  try{const result=await api('/reports/weekly-work'+(query?'?'+query:''),'GET',undefined,true,{signal:controller.signal});if(request!==run||!content.isConnected)return;report=result;restore();output.replaceChildren(...reportBody(n,result));status.textContent='';}
+  try{const result=await api('/reports/weekly-work'+(query?'?'+query:''),'GET',undefined,true,{signal:controller.signal});if(request!==run||!content.isConnected)return;report=result;restore();output.replaceChildren(...reportBody(n,result).filter(item=>item!=null));status.textContent='';}
   catch(error){if(error.name==='AbortError'||request!==run||!content.isConnected)return;status.replaceChildren(n('p',{role:'alert',class:'error'},error.message||'업무보고를 불러오지 못했습니다.'));if(report)restore();}
   finally{if(request===run&&content.isConnected){output.setAttribute('aria-busy','false');for(const action of [excel,print,pdf,previous,next])action.disabled=!report;}}
  }
